@@ -160,6 +160,9 @@ def cta(msg):
             '<a class="btn b2" href="%s" target="_blank" rel="noopener">%sWhatsApp us</a></div>') % (
         C.PHONE_E164, PH, C.PHONE_DISPLAY, wa_link(msg), WA)
 
+def hero_meta():
+    return '<p class="hero-meta"><span>ETA 15–30 min (traffic dependent)</span><span>Trusted Local Drivers</span></p>'
+
 def form(loc_en="", sel="", tyre=False, options=None):
     pool = SERVICES if (tyre or sel in [x[1] for x in TB]) else MAIN
     opts = "".join("<option%s>%s</option>" % (" selected" if x[1] == sel else "", E(x[1])) for x in pool)
@@ -265,8 +268,8 @@ def home():
     ticks = "".join("<li>%s%s</li>" % (TICK, t) for t in
                     ["Car recovery across all emirates", "Open 24 hours, 7 days", "Flatbed trucks, no wheel drag", "Call or WhatsApp for a quote"])
     hero = ('<div class="hero"><div class="hbg"><div class="hblur"></div>%s<div class="ov"></div><div class="dots">%s</div></div>'
-            '<div class="w hbody"><div class="htxt">%s</div>%s<ul class="ticks">%s</ul></div><div class="hz" aria-hidden="true"></div></div>') % (
-        slides, dots, htxt, cta(msg), ticks)
+            '<div class="w hbody"><div class="htxt">%s</div>%s%s<ul class="ticks">%s</ul></div><div class="hz" aria-hidden="true"></div></div>') % (
+        slides, dots, htxt, cta(msg), hero_meta(), ticks)
     mq = '<div class="mqs" aria-label="Services and service areas">%s%s</div>' % (
         marquee([s[1] for s in HOME_SERVICES], "mq1", 80),
         marquee(["UAE - United Arab Emirates"] + [n for n in ["Dubai", "Sharjah", "Ajman", "Abu Dhabi", "Al Ain"]] +
@@ -331,10 +334,10 @@ def location(l):
     others = [x for x in LOCATIONS if x is not l]
     hero = ('<div class="hero lhero"><div class="hbg"><img class="hs on" src="../images/%s.webp" alt="%s" width="1280" height="720" fetchpriority="high" decoding="async"><div class="ov"></div></div>'
             '<div class="w hbody"><nav class="crumb" aria-label="Breadcrumb"><a href="../">Home</a> / <span>Car recovery %s</span></nav>'
-            '<div class="htxt"><div class="ht on"><h1 class="hh">24/7 car recovery in %s %s</h1><p class="hp">%s</p></div></div>%s'
+            '<div class="htxt"><div class="ht on"><h1 class="hh">24/7 car recovery in %s %s</h1><p class="hp">%s</p></div></div>%s%s'
             '<ul class="ticks"><li>%sCar recovery in %s</li><li>%sOpen 24 hours, 7 days</li><li>%sFlatbed trucks, no wheel drag</li><li>%sCall or WhatsApp for a quote</li></ul></div>'
             '<div class="hz" aria-hidden="true"></div></div>') % (
-        l["img"], E(l["alt"]), l["en"], l["en"], ar(l["ar"]), E(l["tag"]), cta(msg), TICK, l["en"], TICK, TICK, TICK)
+        l["img"], E(l["alt"]), l["en"], l["en"], ar(l["ar"]), E(l["tag"]), cta(msg), hero_meta(), TICK, l["en"], TICK, TICK, TICK)
     strips = '<div class="mqs" aria-label="Services and service areas in %s">%s%s</div>' % (
         l["en"], marquee([sv[1] for sv in MAIN], "mq1", 80),
         marquee([a[0] for a in l["areas"]] + [k for k in l.get("link_areas", {})], "mq2", 60, " rev"))
@@ -420,9 +423,9 @@ def service(sv):
     msg = "Hello %s, I need: %s." % (C.BRAND, en)
     hero = ('<div class="hero lhero"><div class="hbg"><img class="hs on" src="../../images/%s.webp" alt="%s" width="1280" height="720" fetchpriority="high" decoding="async"><div class="ov"></div></div>'
             '<div class="w hbody"><nav class="crumb" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../../#services">Services</a> / <span>%s</span></nav>'
-            '<div class="htxt"><div class="ht on"><h1 class="hh">%s in the UAE %s</h1><p class="hp">%s</p></div></div>%s'
+            '<div class="htxt"><div class="ht on"><h1 class="hh">%s in the UAE %s</h1><p class="hp">%s</p></div></div>%s%s'
             '<ul class="ticks"><li>%s%s</li><li>%s%s</li><li>%sCall or WhatsApp for a quote</li><li>%s%s</li></ul></div>'
-            '<div class="hz" aria-hidden="true"></div></div>') % (img, E(alt), E(en), E(en), ar(ar_name), E(desc), cta(msg), TICK, ticks[0], TICK, ticks[1], TICK, TICK, ticks[2])
+            '<div class="hz" aria-hidden="true"></div></div>') % (img, E(alt), E(en), E(en), ar(ar_name), E(desc), cta(msg), hero_meta(), TICK, ticks[0], TICK, ticks[1], TICK, TICK, ticks[2])
     mo = MORE[slug]
     alts = {x[4]: x[5] for x in SERVICES}
     alts.update({"liwa-desert-strap-recovery": "Technician attaching a recovery strap to a white SUV in soft desert sand with recovery plates on the ground",
@@ -438,6 +441,22 @@ def service(sv):
         E(en), E(c["lead"]), E(mo["detail"]), "".join("<li>%s</li>" % E(t) for t in mo["tell"]), c["kw"], mo["img"], E(alts[mo["img"]]))
     good = ('<section><div class="w"><div class="head"><h2>Good to know about %s</h2></div><div class="grid g3">%s</div></div></section>') % (
         E(en.lower()), "".join('<div class="it"><h3>%s</h3><p>%s</p></div>' % (E(a), E(t)) for a, t in c["points"]))
+    by = {x[0]: x for x in SERVICES}
+    roadside_cards = ""
+    if slug == "roadside-assistance":
+        labels = {
+            "battery-jump-start": "Jumpstart",
+            "battery-replacement": "Battery Replacement",
+            "tyre-replacement": "Tyre Replacement",
+            "car-lockout-service": "Car Lockout",
+        }
+        cards = "".join(
+            '<article class="sc"><img src="../../images/%s.webp" alt="%s" title="%s | %s" width="1280" height="720" loading="lazy" decoding="async">'
+            '<div><h3>%s</h3><p>%s</p><a class="more" href="../%s/">Learn more &rarr;</a></div></article>' % (
+                by[r][4], E(by[r][5]), E(by[r][1]), C.BRAND, labels[r], E(by[r][3]), r)
+            for r in labels)
+        roadside_cards = ('<section class="soft"><div class="w"><div class="head"><h2>Roadside assistance services</h2></div>'
+                          '<div class="grid g4">%s</div></div></section>') % cards
     dp = DEEP[slug]
     low = en.lower()
     when_sec = ('<section class="soft"><div class="w"><div class="head"><h2>When to call us for %s</h2></div><ul class="tick two">%s</ul></div></section>') % (
@@ -464,7 +483,6 @@ def service(sv):
         extra_mid = brands
     else:
         extra_mid = where
-    by = {x[0]: x for x in SERVICES}
     if slug in TB_SLUGS:
         related_slugs = [r for r in TB_SLUGS if r != slug]
     else:
@@ -486,7 +504,7 @@ def service(sv):
                   "provider": {"@id": C.SITE_URL + "/#business"}, "areaServed": {"@type": "Country", "name": "United Arab Emirates"}, "description": desc}
     schema = [org_schema(), svc_schema, crumbs([("Home", "/"), ("Services", "/#services"), (en, path)]), faq_schema([(E(q), E(a)) for q, a in faqs])]
     body = head(title, desc_m, path, depth, "og.jpg", schema) + header(depth, "service") + \
-        '<main id="top">' + hero + intro + good + deep + extra_mid + tq_sec + related + faq + contact(msg, "", en, "Need %s right now?" % en.lower(), slug in TYRE_SLUGS) + "</main>" + footer(depth)
+        '<main id="top">' + hero + intro + roadside_cards + good + deep + extra_mid + tq_sec + related + faq + contact(msg, "", en, "Need %s right now?" % en.lower(), slug in TYRE_SLUGS) + "</main>" + footer(depth)
     return "services/%s/index.html" % slug, body
 
 
@@ -503,9 +521,9 @@ def liwa():
     hero = ('<div class="hero lhero"><div class="hbg"><img class="hs on" src="../images/liwa-4x4-winch-recovery.webp" alt="Recovery technician securing a tow rope to a white 4x4 stuck in soft desert sand at sunset" width="1280" height="720" fetchpriority="high" decoding="async"><div class="ov"></div></div>'
             '<div class="w hbody"><nav class="crumb" aria-label="Breadcrumb"><a href="../">Home</a> / <a href="../car-recovery-abu-dhabi/">Abu Dhabi</a> / <span>Liwa desert car recovery</span></nav>'
             '<div class="htxt"><div class="ht on"><h1 class="hh">Car recovery in Liwa: 4x4 desert recovery and towing %s</h1>'
-            '<p class="hp">Stuck in sand, broken down on a Liwa road or need a vehicle moved? Call or WhatsApp with your location pin and we arrange the recovery.</p></div></div>%s'
+            '<p class="hp">Stuck in sand, broken down on a Liwa road or need a vehicle moved? Call or WhatsApp with your location pin and we arrange the recovery.</p></div></div>%s%s'
             '<ul class="ticks"><li>%s4x4 desert recovery</li><li>%sCar towing and roadside help</li><li>%sMotorcycle recovery</li><li>%sSend your location pin</li></ul></div>'
-            '<div class="hz" aria-hidden="true"></div></div>') % (ar("ريكفري ليوا"), cta(msg), TICK, TICK, TICK, TICK)
+            '<div class="hz" aria-hidden="true"></div></div>') % (ar("ريكفري ليوا"), cta(msg), hero_meta(), TICK, TICK, TICK, TICK)
     cards_data = [
         ("4x4 desert recovery in Liwa", "ريكفري سيارات الدفع الرباعي في ليوا", "Stuck in soft sand or on a dune slope? We plan the pull and bring your vehicle back to firm ground.", "liwa-desert-tow-truck", "Recovery truck pulling a white SUV out of desert sand with a tow strap", "services/desert-off-road-recovery/"),
         ("Car towing in Liwa", "سحب سيارات في ليوا", "A vehicle that cannot be driven is loaded on a flatbed. Tell us where it is and where it needs to go.", "suv-flatbed-recovery", "White SUV secured on a flatbed recovery truck", "services/vehicle-towing/"),
