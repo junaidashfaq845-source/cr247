@@ -20,6 +20,7 @@ TYRE_SLUGS = ("tyre-replacement", "flat-tyre-assistance")
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIST_FINAL = os.path.join(HERE, "dist")
 DIST = os.path.join(HERE, "dist.tmp")
+CSS_VERSION = "20261217-2"
 TODAY = datetime.date.today().isoformat()
 
 PH = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/></svg>'
@@ -99,7 +100,7 @@ def head(title, desc, path, depth, og_img, schema):
          '<meta name="theme-color" content="#050505">',
          '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
          '<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Source+Sans+3:wght@400;600;700&family=Noto+Sans+Arabic:wght@600;700&display=swap" rel="stylesheet">',
-         '<link rel="stylesheet" href="%sassets/style.css">' % p, ld, "</head>\n<body>", gtm_ns]
+         '<link rel="stylesheet" href="%sassets/style.css?v=%s">' % (p, CSS_VERSION), ld, "</head>\n<body>", gtm_ns]
     return "\n".join(x for x in h if x)
 
 def header(depth, kind=None, plain=False):
@@ -609,7 +610,8 @@ def optimize_html(html):
     if m:
         pre, name = m.group(1), m.group(2)
         link = '<link rel="preload" as="image" href="%simages/%s-640.webp" imagesrcset="%simages/%s-640.webp 640w, %simages/%s.webp 1280w" imagesizes="100vw" fetchpriority="high">' % (pre, name, pre, name, pre, name)
-        html = html.replace('<link rel="stylesheet" href="%sassets/style.css">' % pre, link + '<link rel="stylesheet" href="%sassets/style.css">' % pre, 1)
+        html = html.replace('<link rel="stylesheet" href="%sassets/style.css?v=%s">' % (pre, CSS_VERSION),
+                            link + '<link rel="stylesheet" href="%sassets/style.css?v=%s">' % (pre, CSS_VERSION), 1)
     return html
 
 def minify_css(css):
