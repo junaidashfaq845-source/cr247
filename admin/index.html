@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin | CR247 UAE</title>
+<style>
+:root{--y:#FCC203;--k:#050505;--bg:#f3f5f7;--line:#d5dae0}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:#14181f}
+header{background:var(--k);color:#fff;padding:14px 18px;border-bottom:3px solid var(--y);display:flex;justify-content:space-between;align-items:center;gap:12px}
+header strong{font-size:18px}
+main{max-width:760px;margin:0 auto;padding:22px 16px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:18px}
+h2{margin:0 0 4px;font-size:20px}
+p.hint{margin:0 0 14px;color:#4b5563;font-size:14px}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+input{width:100%;padding:11px 12px;border:1.5px solid #b9c0c9;border-radius:8px;font:inherit;background:#fff;color:#14181f}
+input:focus{outline:3px solid #fde08a;border-color:#8a6500}
+small{display:block;color:#5b6573;margin-top:3px}
+button{font:inherit;font-weight:800;border:0;border-radius:8px;padding:12px 20px;cursor:pointer;background:var(--y);color:var(--k)}
+button.ghost{background:transparent;color:#fff;border:1px solid #555;padding:8px 14px;font-weight:600}
+button:disabled{opacity:.6;cursor:wait}
+.msg{margin-top:14px;padding:12px 14px;border-radius:8px;font-size:15px}
+.ok{background:#e6f6ec;color:#12582c;border:1px solid #9bd5b0}
+.err{background:#fdecec;color:#8a1010;border:1px solid #f1a9a9}
+.row{display:grid;gap:0 14px}@media(min-width:640px){.row{grid-template-columns:1fr 1fr}}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header><strong>CR247 UAE | Admin</strong><button id="logout" class="ghost hidden" type="button">Log out</button></header>
+<main>
+  <section id="login" class="card hidden">
+    <h2>Log in</h2>
+    <p class="hint">Enter the admin password to change the website settings.</p>
+    <form id="loginForm" autocomplete="off">
+      <label for="pw">Password</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <p><button type="submit">Log in</button></p>
+    </form>
+    <div id="loginMsg" class="msg err hidden" role="alert"></div>
+  </section>
+
+  <form id="settings" class="hidden" autocomplete="off">
+    <div class="card">
+      <h2>Contact details</h2>
+      <p class="hint">Used on every call button, WhatsApp button, the quote form, the footer and the search-engine data.</p>
+      <div class="row">
+        <div><label for="phone">Phone number</label><input id="phone" placeholder="+971 50 239 3285"><small>International format with country code.</small></div>
+        <div><label for="whatsapp">WhatsApp number</label><input id="whatsapp" placeholder="+971 50 239 3285"></div>
+      </div>
+      <label for="email">Email</label><input id="email" type="email" placeholder="name@example.com">
+    </div>
+
+    <div class="card">
+      <h2>Tracking</h2>
+      <p class="hint">Only the ID is needed, never paste code. Leave empty to turn it off.</p>
+      <div class="row">
+        <div><label for="gtm_id">Google Tag Manager ID</label><input id="gtm_id" placeholder="GTM-ABC1234"></div>
+        <div><label for="ga4_id">GA4 Measurement ID</label><input id="ga4_id" placeholder="G-ABC1234567"><small>Only if you do not load GA4 inside GTM.</small></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Footer credit</h2>
+      <div class="row">
+        <div><label for="credit_name">Name</label><input id="credit_name"></div>
+        <div><label for="credit_url">Website</label><input id="credit_url" placeholder="https://"></div>
+      </div>
+      <label for="credit_whatsapp">WhatsApp (optional)</label><input id="credit_whatsapp" placeholder="+92 308 9752901">
+    </div>
+
+    <div class="card">
+      <h2>Liwa festival section</h2>
+      <p class="hint">Update after each edition. Dates come from public announcements, so check the official website.</p>
+      <div class="row">
+        <div><label for="festival_name">Festival name</label><input id="festival_name"></div>
+        <div><label for="festival_season">Season</label><input id="festival_season" placeholder="2026-2027"></div>
+      </div>
+      <label for="festival_dates">Festival dates</label><input id="festival_dates" placeholder="11 December 2026 to 2 January 2027">
+      <div class="row">
+        <div><label for="championship_name">Championship name</label><input id="championship_name"></div>
+        <div><label for="championship_dates">Championship dates</label><input id="championship_dates"></div>
+      </div>
+      <label for="festival_url">Official festival website</label><input id="festival_url" placeholder="https://">
+    </div>
+
+    <p><button id="save" type="submit">Save changes</button></p>
+    <div id="msg" class="msg hidden" role="status"></div>
+  </form>
+</main>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var FIELDS = ['phone','whatsapp','email','gtm_id','ga4_id','credit_name','credit_url','credit_whatsapp','festival_name','festival_season','festival_dates','championship_name','championship_dates','festival_url'];
+  var sha = '';
+  function show(el, on) { el.classList.toggle('hidden', !on); }
+  function note(el, text, ok) { el.textContent = text; el.className = 'msg ' + (ok ? 'ok' : 'err'); show(el, true); }
+  function api(path, method, body) {
+    return fetch(path, { method: method, credentials: 'same-origin', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'cr247-admin' }, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, data: j }; }); });
+  }
+  function load() {
+    api('/api/config', 'GET').then(function (r) {
+      if (r.status === 401) { show($('login'), true); show($('settings'), false); show($('logout'), false); return; }
+      if (r.status !== 200) { show($('login'), false); show($('settings'), true); note($('msg'), r.data.error || 'Could not load settings.', false); return; }
+      FIELDS.forEach(function (k) { $(k).value = r.data.config[k] || ''; });
+      sha = r.data.sha; show($('login'), false); show($('settings'), true); show($('logout'), true); show($('msg'), false);
+    });
+  }
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault(); show($('loginMsg'), false);
+    api('/api/login', 'POST', { password: $('pw').value }).then(function (r) {
+      if (r.status === 200) { $('pw').value = ''; load(); } else { note($('loginMsg'), r.data.error || 'Login failed', false); }
+    });
+  });
+  $('logout').addEventListener('click', function () { api('/api/logout', 'POST').then(function () { location.reload(); }); });
+  $('settings').addEventListener('submit', function (e) {
+    e.preventDefault(); var b = $('save'); b.disabled = true; show($('msg'), false);
+    var cfg = {}; FIELDS.forEach(function (k) { cfg[k] = $(k).value.trim(); });
+    api('/api/config', 'POST', { config: cfg, sha: sha }).then(function (r) {
+      b.disabled = false;
+      if (r.status === 200) { sha = r.data.sha || sha; note($('msg'), 'Saved. The website updates automatically in about 1 to 2 minutes.', true); }
+      else if (r.status === 401) { load(); }
+      else { note($('msg'), r.data.error || 'Could not save.', false); }
+    }).catch(function () { b.disabled = false; note($('msg'), 'Network problem. Please try again.', false); });
+  });
+  load();
+})();
+</script>
+</body>
+</html>

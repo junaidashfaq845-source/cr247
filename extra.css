@@ -1,0 +1,130 @@
+/* ===== Car Recovery 247 UAE overrides ===== */
+.skip{position:absolute;left:-999px;top:0;background:var(--org);color:#050505;padding:10px 16px;z-index:100;font-weight:700}
+.skip:focus{left:8px;top:8px}
+header{background:#050505;border-bottom:3px solid var(--org)}
+.nav nav{color:#fff}.nav nav a:hover{color:var(--org)}
+.menu{background:#050505;border-color:#3a3a3a}.menu i{background:#fff}
+.nav nav.open{background:#050505;border-bottom:1px solid #2b2b2b}
+.nav nav.open a{border-bottom-color:#2b2b2b}
+footer img{background:none;padding:0;border-radius:0}
+.b1{color:#050505}
+.btn.b2{color:#06210f}
+a.sc.loc{color:inherit;transition:transform .15s,box-shadow .2s}
+a.sc.loc:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.sc.loc .more{display:inline-block;margin-top:12px;font-weight:700;color:var(--orgd)}
+.sc img{object-fit:cover}
+.crumb{font-size:15px;color:#d8d8d8;margin-bottom:14px}
+.crumb a{text-decoration:underline;text-underline-offset:3px}.crumb a:hover{color:var(--org)}
+.lhero .hbg{position:absolute;inset:0}
+.lhero .hs{opacity:1}
+.lhero .hbody{align-items:flex-start}
+.chips li a{display:inline}
+.chips li.lnk{border-color:var(--org);background:var(--org);color:#050505}
+.chips li.lnk .ar{color:#050505}
+.chips li .ar{font-size:.9em;margin-inline-start:4px}
+.cov1{max-width:1000px}
+.err{color:#b00020;font-weight:700;font-size:15px;margin:0}
+form .btn{width:100%}
+.fb.cl{background:#E01B1B}
+.hero .hh .ar{text-align:left}
+.nav .tel{white-space:nowrap}
+@media(max-width:480px){.nav .tel{padding:0 12px;font-size:15px;gap:6px}.nav img{height:46px;width:auto}}
+@media(min-width:900px) and (max-width:1139px){.nav nav,.nav nav.open{gap:16px;font-size:14.5px}.nav .tel{padding:0 14px}}
+.sc .more{display:inline-block;margin-top:10px;font-weight:700;color:var(--orgd);text-decoration:underline;text-underline-offset:3px}
+.sc .more:hover{color:var(--ink)}
+/* ===== compact tyre enquiry form (inside the standard form card) ===== */
+.tform .tg{display:grid;gap:14px}
+.tform fieldset{border:0;padding:0;margin:0;min-width:0;display:grid;gap:6px}
+.tform legend{padding:0;margin-bottom:6px;font-weight:700;font-size:15px}
+.tform .t3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tform .t3 select{padding-inline:8px}
+
+/* ===== brand cards strip (tyre and battery pages) ===== */
+.brands .head{margin-bottom:18px}
+.bq{padding:6px 0 4px}
+.bq li{padding:0 8px;font:inherit}.bq li::after{display:none}
+.bq li{background:none}
+.bq .bi{width:44px;height:44px;border-radius:10px;background:#3a2f06;color:#FCC203;font:800 15px Archivo,Arial,sans-serif;display:grid;place-items:center;flex:none}
+.bq li{display:flex;gap:12px;align-items:center;background:#0d0d0d;color:#fff;border:1px solid #2b2b2b;border-radius:14px;padding:12px 22px 12px 14px;margin:0 8px}
+.bq .bt{display:grid;gap:3px}.bq strong{font:800 17px Archivo,Arial,sans-serif}.bq small{font-size:13px;color:#aab3c0}
+
+/* ===== compact footer: brand row + two balanced columns (phone and desktop) ===== */
+footer .fg{grid-template-columns:1fr 1fr;gap:22px 16px;align-items:start}
+footer .ci a{display:flex;align-items:center;gap:8px}
+footer .ci svg{width:16px;height:16px;flex:none;color:var(--org)}
+footer .f0{grid-column:1/-1}
+footer .f0 p{margin:8px 0 0;max-width:34ch}
+footer h3{margin-bottom:8px;font-size:16px}
+footer ul{gap:5px}
+footer li,footer li a{font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+footer .copy{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;margin-top:22px;padding-top:16px;border-top:1px solid #262626;font-size:14px}
+footer .credit a{color:var(--org);text-decoration:underline;text-underline-offset:3px}
+@media(min-width:900px){footer .fg{grid-template-columns:1.4fr 1fr 1fr;gap:28px}footer .f0{grid-column:auto;grid-row:1 / span 2}}
+
+/* ===== Liwa landing page ===== */
+.split{display:grid;gap:28px;align-items:center}
+@media(min-width:900px){.split{grid-template-columns:1.1fr 1fr;gap:48px}}
+.split img{width:100%;height:auto;border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+.split h3{margin:18px 0 8px;font-size:20px}
+ul.tick{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:8px}
+ul.tick li{padding-left:26px;position:relative}
+ul.tick li::before{content:"";position:absolute;left:0;top:.45em;width:12px;height:7px;border-left:3px solid var(--orgd);border-bottom:3px solid var(--orgd);transform:rotate(-45deg)}
+dl.dates{display:grid;gap:12px;margin:16px 0}
+dl.dates div{border-left:4px solid var(--org);background:var(--card,#fff);padding:10px 14px;border-radius:6px}
+dl.dates dt{font-weight:800}dl.dates dd{margin:2px 0 0}
+.small{font-size:15px;color:#5b6573}
+.sbar{display:none}
+@media(max-width:700px){
+ .has-sbar .fab{display:none}
+ .sbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:60;background:#050505;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));border-top:2px solid var(--org)}
+ .sbar a{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:8px;font-weight:800}
+ .sbar .b1{background:var(--org);color:#050505}.sbar .b2{background:#25D366;color:#06210f}
+ .sbar svg{width:20px;height:20px}
+}
+
+/* ===== gap fixes ===== */
+.ctac{grid-column:auto !important}
+.ctac .cta .btn{width:100% !important}
+.ctac .cta{flex-direction:column}
+footer .fcta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+footer .fcta .btn{min-height:46px;padding:0 18px;font-size:16px}
+footer .fnote{margin-top:14px;font-size:14px;color:#8d97a5;max-width:34ch}
+.cside{margin-top:26px;padding-top:22px;border-top:1px solid #262626}
+.cside h3{color:#fff;font-size:18px;margin:0 0 10px}
+.cside ul.tick{margin-bottom:18px}
+.cside ul.tick li{color:#c4ccd7}
+.cside ul.tick li::before{border-color:var(--org)}
+.chipline{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.chipline a{border:1px solid #3a3a3a;border-radius:999px;padding:6px 14px;font-size:15px;color:#fff}
+.chipline a:hover{border-color:var(--org);color:var(--org)}
+.split .arp{margin-top:16px}
+.it h3{font-size:20px}
+
+footer .ftick{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px}
+footer .ftick li{display:flex;align-items:center;gap:8px;font-size:15px;color:#c4ccd7}
+footer .ftick svg{width:16px;height:16px;color:var(--org);flex:none}
+
+/* ===== answer boxes and deeper service content ===== */
+.qa{border-left:4px solid var(--org);background:var(--card,#fff);padding:14px 18px;border-radius:6px;font-size:18px;line-height:1.55;color:var(--ink)}
+.qa strong{font-weight:800}
+.g2{display:grid;gap:18px}@media(min-width:760px){.g2{grid-template-columns:1fr 1fr}}
+ul.tick.two{grid-template-columns:1fr}@media(min-width:760px){ul.tick.two{grid-template-columns:1fr 1fr;gap:12px 32px}}
+.steps .step h3{margin:0}
+/* ===== contrast fixes (visible in light and dark mode) ===== */
+.qa,.qa strong{color:var(--txt)}
+.small{color:var(--mut)}
+.contact form p.fn{color:#4b5563}
+.contact form .err{color:#b00020}
+
+/* homepage: 19 service cards + the "not sure" card (spans 2 columns on desktop so the last row is full) */
+@media(min-width:960px){.home-svc .ctac{grid-column:span 2 !important}}
+
+@media(min-width:960px){.ctac.s2{grid-column:span 2 !important}.ctac.s3{grid-column:span 3 !important}
+ .ctac.s2 .cta,.ctac.s3 .cta{flex-direction:row}.ctac.s2 .cta .btn,.ctac.s3 .cta .btn{width:auto !important;min-width:240px}}
+
+/* ===== icons on every chip list (areas, emirates, "where we offer") ===== */
+.chips li{display:inline-flex;align-items:center;gap:8px}
+.chips li::before{content:"";flex:none;width:16px;height:16px;background:var(--orgd);
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z'/%3E%3C/svg%3E") center/contain no-repeat;
+ mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.8 7-13c0-3.9-3.1-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z'/%3E%3C/svg%3E") center/contain no-repeat}
+.chips li.lnk::before{background:#050505}
