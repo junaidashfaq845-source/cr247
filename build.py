@@ -747,6 +747,9 @@ def main():
     llms += ["- [%s](%s/services/%s/): %s" % (x[1], U, x[0], x[3]) for x in SERVICES]
     llms += ["", "## Guides for drivers"] + ["- [%s](%s/guides/%s/): %s" % (g["h1"], U, g["slug"], g["answer"]) for g in GD.GUIDES]
     llms += ["", "## Notes", "- Availability is confirmed for the exact location when a customer contacts us.", "- Tyre and battery replacement is done at the garage or at the customer's location where practical; cars that cannot be driven are recovered to the garage."]
+    if getattr(C, "INDEXNOW_KEY", ""):
+        with open(os.path.join(DIST, C.INDEXNOW_KEY + ".txt"), "w", encoding="utf-8") as f:
+            f.write(C.INDEXNOW_KEY)
     open(os.path.join(DIST, "llms.txt"), "w", encoding="utf-8").write("\n".join(llms) + "\n")
     open(os.path.join(DIST, "404.html"), "w", encoding="utf-8").write(
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">'

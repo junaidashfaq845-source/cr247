@@ -69,3 +69,6 @@ if _os.path.exists(_SC):
             globals()[_v] = _c[_k].strip()
     if _url_ok(_c.get("festival_url")):
         LIWA_FESTIVAL_URL = _c["festival_url"]
+
+# IndexNow (Bing, Yandex and others): key file is written to the site root by build.py
+INDEXNOW_KEY = "9d1426c65657498e9648cabf513bebed"
