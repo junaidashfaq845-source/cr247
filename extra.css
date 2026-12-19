@@ -145,3 +145,13 @@ html[lang=ar] p,html[lang=ar] li{line-height:1.8}
 .arp.k a{text-decoration:underline;text-underline-offset:4px}
 [dir=rtl] .skip{left:auto;right:-999px}
 [dir=rtl] .skip:focus{right:12px}
+
+/* lead block: breakdown recovery and roadside assistance links */
+.leadb{padding:28px 0;background:#111;border-top:3px solid var(--org);border-bottom:1px solid #2b2b2b;color:#fff}
+.leadb h2{font-size:22px;margin:0 0 10px;color:#fff}
+.leadb p{margin:14px 0 0;color:#e8e8e8}.leadb p a{color:var(--org)}
+.leadb .chips{margin-top:10px}.leadb .chips li{background:#1d1d1d;border-color:#333;color:#fff}
+.leadb .chips li.lnk{background:var(--org);color:#050505;border-color:var(--org)}
+.lcards .step::before{display:none;content:none}.lcards .step{padding-top:22px}.lcards .step h3 a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.guide{max-width:820px}.guide h2{margin-bottom:12px}.guide p{font-size:18px;line-height:1.7}.guide ul.tick li{font-size:17px;line-height:1.6}
+.faq details p a{color:var(--orgd);text-decoration:underline}
