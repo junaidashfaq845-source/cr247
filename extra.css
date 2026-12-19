@@ -133,3 +133,15 @@ ul.tick.two{grid-template-columns:1fr}@media(min-width:760px){ul.tick.two{grid-t
 .hero-meta span{display:inline-flex;align-items:center;gap:7px}
 .hero-meta span::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--org)}
 @media(max-width:700px){.hero-meta{font-size:13px;gap:6px 14px}}
+
+/* Arabic pages (/ar/) */
+html[lang=ar] body,html[lang=ar] .hh,html[lang=ar] h1,html[lang=ar] h2,html[lang=ar] h3,html[lang=ar] .btn,html[lang=ar] nav{font-family:"Noto Sans Arabic","Segoe UI",Tahoma,Arial,sans-serif}
+html[lang=ar] .hh{line-height:1.35}
+html[lang=ar] p,html[lang=ar] li{line-height:1.8}
+[dir=rtl] ul.tick li{padding-left:0;padding-right:26px}
+[dir=rtl] ul.tick li::before{left:auto;right:0}
+[dir=rtl] .fab{right:auto;left:16px}
+[dir=rtl] .about,[dir=rtl] .head{text-align:right}
+.arp.k a{text-decoration:underline;text-underline-offset:4px}
+[dir=rtl] .skip{left:auto;right:-999px}
+[dir=rtl] .skip:focus{right:12px}

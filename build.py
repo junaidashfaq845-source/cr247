@@ -7,6 +7,8 @@ from html import escape as E
 import config as C
 from data import SERVICES, LOCATIONS, HERO, LOCAL
 from services_content import SVC, MORE, DEEP
+from ar_pages import AR_MAP
+import ar_pages
 
 # Tyre and battery pages are reachable from the footer only (not in the menu, cards or strips).
 TB_SLUGS = ("tyre-replacement", "flat-tyre-assistance", "battery-replacement", "battery-jump-start")
@@ -20,7 +22,8 @@ TYRE_SLUGS = ("tyre-replacement", "flat-tyre-assistance")
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIST_FINAL = os.path.join(HERE, "dist")
 DIST = os.path.join(HERE, "dist.tmp")
-CSS_VERSION = "20261217-2"
+CSS_VERSION = "20261219-2"
+APPJS_VERSION = "20261219-2"   # also bump the app.js ?v= in footer() when app.js changes
 TODAY = datetime.date.today().isoformat()
 
 PH = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/></svg>'
@@ -30,6 +33,13 @@ TICK = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d=
 
 def ar(t):  # inline Arabic span (same approach as the reference site)
     return '<span class="ar" lang="ar" dir="rtl">(%s)</span>' % t
+
+def local_phone():
+    d = re.sub(r"\D", "", C.PHONE_DISPLAY)
+    if d.startswith("971") and len(d) == 12:
+        d = "0" + d[3:]
+        return "%s %s %s" % (d[:3], d[3:6], d[6:])
+    return C.PHONE_DISPLAY
 
 def wa_link(msg):
     from urllib.parse import quote
@@ -89,6 +99,8 @@ def head(title, desc, path, depth, og_img, schema):
          '<meta name="description" content="%s">' % E(desc),
          '<meta name="robots" content="index,follow,max-image-preview:large">',
          '<link rel="canonical" href="%s">' % url,
+         ('<link rel="alternate" hreflang="en-AE" href="%s"><link rel="alternate" hreflang="ar-AE" href="%s%s"><link rel="alternate" hreflang="x-default" href="%s">' % (
+             url, C.SITE_URL, AR_MAP[path], url)) if path in AR_MAP else "",
          '<link rel="icon" type="image/png" href="%sfavicon.png">' % p,
          '<link rel="apple-touch-icon" href="%sapple-touch-icon.png">' % p,
          '<meta property="og:type" content="website"><meta property="og:site_name" content="%s">' % C.BRAND,
@@ -146,11 +158,11 @@ def footer(depth, plain=False):
             '<div><h3>Car recovery in</h3><ul>%s</ul></div>'
             '<div><h3>Tyres &amp; battery</h3><ul>%s</ul></div>'
             '<div><h3>Contact</h3><ul class="ci"><li><a href="tel:%s">%s%s</a></li><li><a href="%s" target="_blank" rel="noopener">%sWhatsApp</a></li>'
-            '<li><a href="mailto:%s">%sEmail us</a></li></ul></div></div>'
+            '<li><a href="mailto:%s">%sEmail us</a></li><li><a href="' + "../" * _D + 'ar/" hreflang="ar" lang="ar">الموقع بالعربية</a></li></ul></div></div>'
             '<div class="w copy"><span>&copy; %s %s</span><span class="credit">%s</span></div></footer>'
             '<div class="fab"><a class="fb wa" href="%s" target="_blank" rel="noopener" aria-label="Chat with %s on WhatsApp" title="Chat on WhatsApp">%s</a>'
             '<a class="fb cl" href="tel:%s" aria-label="Call %s" title="Call %s">%s</a></div>'
-            '<script src="%sassets/app.js" defer></script></body></html>') % (
+            '<script src="%sassets/app.js?v=20261219-2" defer></script></body></html>') % (
         p, C.BRAND, ("Car recovery, towing and roadside assistance." if plain else "24/7 car recovery, towing and roadside assistance across the UAE."), C.PHONE_E164, PH, wa_link(msg), WA,
         ("Send your location pin on WhatsApp for a quote." if plain else "Send your location pin and destination on WhatsApp and we reply with a quote."),
         "".join("<li>%s%s</li>" % (TICK, t) for t in (("4x4 desert recovery", "Flatbed towing", "Motorcycle recovery") if plain else ("Flatbed towing, no wheel drag", "Cars, SUVs, 4x4s and motorcycles", "Call or WhatsApp for a quote"))), svc, loc, tb, C.PHONE_E164, PH, C.PHONE_DISPLAY, wa_link(msg), WA, C.EMAIL, MAIL,
@@ -191,8 +203,8 @@ def form(loc_en="", sel="", tyre=False, options=None):
             C.WHATSAPP_NUM, C.BRAND, E(sel or "Tyre replacement"), o(brands), o(widths), o(profiles), o(rims, "R%s"), WA)
     pick = ' placeholder="%s"' % ("e.g. a place in " + loc_en if loc_en else "Area or address")
     return ('<form id="f" data-wa="%s" data-brand="%s" data-loc="%s" novalidate><h3>Request a quote on WhatsApp</h3>'
-            '<label>Your name<input name="n" required maxlength="80" autocomplete="name"></label>'
-            '<label>Service needed<select name="s" required><option value="">Choose a service</option>%s</select></label>'
+            '<label>Your name (optional)<input name="n" maxlength="80" autocomplete="name"></label>'
+            '<label>Service needed<select name="s"><option value="">Choose a service</option>%s</select></label>'
             '<label>Pick-up location<input name="p" required maxlength="160"%s></label>'
             '<label>Drop-off location<input name="d" maxlength="160" placeholder="Garage, home or area (optional)"></label>'
             '<label>Vehicle make and model<input name="v" maxlength="80" placeholder="e.g. Toyota Land Cruiser"></label>'
@@ -263,8 +275,8 @@ def home():
     msg = "Hello %s, I need car recovery in the UAE." % C.BRAND
     slides = "".join('<img class="hs%s" src="images/%s.webp" alt="%s" width="1280" height="720"%s decoding="async">' % (
         " on" if i == 0 else "", h[0], E(h[4]), ' fetchpriority="high"' if i == 0 else ' loading="lazy"') for i, h in enumerate(HERO))
-    htxt = "".join('<div class="ht%s"><%s class="hh">%s %s</%s><p class="hp">%s</p></div>' % (
-        " on" if i == 0 else "", "h1" if i == 0 else "h2", E(h[1]), ar(h[2]), "h1" if i == 0 else "h2", E(h[3])) for i, h in enumerate(HERO))
+    # one fixed headline: rotating text slows down a driver who needs help now (the photos still rotate)
+    htxt = '<div class="ht on"><h1 class="hh">%s %s</h1><p class="hp">%s</p></div>' % (E(HERO[0][1]), ar(HERO[0][2]), E(HERO[0][3]))
     dots = "".join('<button class="dot%s" type="button" aria-label="Show slide %d"></button>' % (" on" if i == 0 else "", i + 1) for i in range(len(HERO)))
     ticks = "".join("<li>%s%s</li>" % (TICK, t) for t in
                     ["Car recovery across all emirates", "Open 24 hours, 7 days", "Flatbed trucks, no wheel drag", "Call or WhatsApp for a quote"])
@@ -298,7 +310,7 @@ def home():
                '<div><h3>Liwa desert car recovery %s</h3><p>4x4 desert recovery, towing, roadside assistance and motorcycle recovery in Liwa.</p><span class="more">View Liwa recovery &rarr;</span></div></a>') % ar("ريكفري ليوا")
     coverage = ('<section class="soft" id="coverage"><div class="w"><div class="head"><h2>Car recovery in all seven emirates, Al Ain and Liwa</h2>'
                 '<p>Choose your emirate to see the areas we list and the local details. Need a vehicle moved between emirates? Tell us the pick-up point and destination.</p>'
-                '<p class="arp k" lang="ar" dir="rtl">ريكفري الإمارات | سحب سيارات دبي | ريكفري أبوظبي | سطحة الشارقة | ونش عجمان | سحب سيارات العين</p></div>'
+                '<p class="arp k" lang="ar" dir="rtl"><a href="ar/">ريكفري الإمارات</a> | <a href="ar/car-recovery-dubai/">ريكفري دبي</a> | <a href="ar/car-recovery-abu-dhabi/">ريكفري أبوظبي</a> | <a href="ar/car-recovery-sharjah/">ريكفري الشارقة</a> | <a href="ar/car-recovery-ajman/">ريكفري عجمان</a> | <a href="ar/car-recovery-al-ain/">ريكفري العين</a></p></div>'
                 '<div class="grid g3">%s</div></div></section>') % lcards
     steps = ('<section id="process"><div class="w"><div class="head"><h2>How recovery works</h2><p>Three steps from your first call to a safe drop-off.</p></div>'
              '<div class="grid g3 steps"><div class="step"><h3>Call or WhatsApp</h3><p>Share your location pin, vehicle type and where it needs to go.</p></div>'
@@ -314,10 +326,10 @@ def home():
             ("Do you offer towing 24 hours a day?", "Yes. We take calls and WhatsApp messages day and night, every day of the week."),
             ("Which emirates do you cover?", "Dubai, Abu Dhabi, Sharjah, Ajman, Ras Al Khaimah, Fujairah, Umm Al Quwain and Al Ain. We confirm availability for your exact location when you contact us."),
             ("What vehicles can you tow?", "Cars, SUVs and 4x4s, luxury and sports cars, vans, commercial vehicles and motorcycles. Tell us the make and model so we send the right truck."),
-            ("How do I get a price?", "Call or send your pick-up point, destination and vehicle details on WhatsApp and we reply with a quote."),
+            ("How much does car recovery cost?", "The price depends on the distance from pick-up to drop-off, the vehicle type and size, where the car is (road, car park, sand or off-road) and whether it needs winching. Send your location pin, destination and vehicle on WhatsApp and we reply with an exact quote before anything is booked."),
             ("Can you help if my keys are locked inside the car?", "Yes. Our lockout service helps you regain access. Call us with your location and car model.")]
     faq = '<section class="soft" id="faq"><div class="w faq"><div class="head"><h2>Questions drivers ask</h2></div>%s</div></section>' % faq_html(faqs)
-    title = "Car Recovery UAE | ريكفري الإمارات | %s" % C.BRAND
+    title = "Car Recovery UAE 24/7 | %s | ريكفري الإمارات" % local_phone()
     desc = "24/7 car recovery and towing across the UAE (ريكفري الإمارات، سحب سيارات): flatbed, accident, breakdown, luxury and 4x4. Call or WhatsApp %s." % C.PHONE_DISPLAY
     website = {"@context": "https://schema.org", "@type": "WebSite", "@id": C.SITE_URL + "/#website", "url": C.SITE_URL + "/", "name": C.BRAND, "inLanguage": ["en", "ar"],
                "publisher": {"@id": C.SITE_URL + "/#business"}}
@@ -343,9 +355,9 @@ def location(l):
         l["en"], marquee([sv[1] for sv in MAIN], "mq1", 80),
         marquee([a[0] for a in l["areas"]] + [k for k in l.get("link_areas", {})], "mq2", 60, " rev"))
     intro = ('<section class="soft"><div class="w about"><div><h2>Car recovery and towing in %s</h2><p class="qa"><strong>Quick answer:</strong> ' + C.BRAND + ' provides flatbed car recovery, towing and roadside assistance in %s. Call or WhatsApp ' + C.PHONE_DISPLAY + ' with your location and destination and we reply with a quote.</p>%s'
-             '<p class="arp k" lang="ar" dir="rtl">%s</p></div>'
+             '<p class="arp k" lang="ar" dir="rtl">%s · <a href="../ar/%s/">الصفحة بالعربية</a></p></div>'
              '<ul class="facts">%s</ul></div></section>') % (
-        l["en"], l["en"], "".join("<p>%s</p>" % E(p) for p in l["intro"]), l["kw"],
+        l["en"], l["en"], "".join("<p>%s</p>" % E(p) for p in l["intro"]), l["kw"], l["slug"],
         "".join("<li><strong>%s</strong><span>%s</span></li>" % (E(a), E(b)) for a, b in l["sits"]))
     # service cards for this page: same cards as the homepage, location name added to every service
     cards = "".join(
@@ -375,7 +387,9 @@ def location(l):
     near = ('<section class="soft"><div class="w cov1"><div class="head"><h2>Other places we serve</h2></div><ul class="chips">%s'
             '<li><a href="../liwa-desert-car-recovery/">Car recovery Liwa</a></li><li><a href="../">All UAE car recovery</a></li></ul></div></section>') % "".join(
         '<li><a href="../%s/">Car recovery %s</a></li>' % (o["slug"], o["en"]) for o in others)
-    title = fit_title("Car Recovery %s | ريكفري %s" % (l["en"], l["ar"]))
+    title = "Car Recovery %s 24/7 | %s | ريكفري %s" % (l["en"], local_phone(), l["ar"])
+    if len(title) > 72:
+        title = "Car Recovery %s 24/7 | %s" % (l["en"], local_phone())
     desc = fit_desc(["Car recovery and towing in %s (%s)." % (l["en"], l["kw"].split(" | ")[0]), "Flatbed, breakdown, accident and roadside help.", "Call or WhatsApp %s." % C.PHONE_DISPLAY])
     schema = [org_schema(), crumbs([("Home", "/"), ("Car recovery " + l["en"], path)]), faq_schema([(E(q), E(a)) for q, a in faqs])]
     body = head(title, desc, path, depth, l["img"] + ".webp" if False else "og.jpg", schema) + header(depth) + \
@@ -577,7 +591,7 @@ def liwa():
             ("How do I get a price?", "Call or send your details on WhatsApp and we reply with a quote for your situation."),
             ("Is a recovery truck available right now?", "Availability depends on where you are and the time. Call or WhatsApp us and we confirm straight away.")]
     faq = '<section class="soft" id="faq"><div class="w faq"><div class="head"><h2>Questions about car recovery in Liwa</h2></div>%s</div></section>' % faq_html(faqs)
-    title = "Liwa Car Recovery | 4x4 Desert Recovery & Towing"
+    title = "Liwa Car Recovery | 4x4 Desert Recovery | %s" % local_phone()
     desc = "Need car recovery in Liwa? Get 4x4 desert recovery, vehicle towing, motorcycle recovery and roadside assistance. Call for help."
     plain = lambda s: re.sub(r"<[^>]+>", "", s)
     svc_schema = {"@context": "https://schema.org", "@type": "Service", "name": "4x4 desert recovery in Liwa", "serviceType": "Vehicle recovery",
@@ -659,6 +673,8 @@ def main():
     open(os.path.join(DIST, "assets", "style.css"), "w", encoding="utf-8").write(minify_css(build_css()))
     shutil.copy(os.path.join(HERE, "app.js"), os.path.join(DIST, "assets", "app.js"))
     pages = [home()] + [location(l) for l in LOCATIONS] + [liwa()] + [service(sv) for sv in SERVICES]
+    import sys
+    pages += ar_pages.pages(sys.modules[__name__])
     urls = []
     used = {"og.jpg", "logo-small.webp", "logo-car-recovery-247-uae.webp"}
     for rel, html in pages:

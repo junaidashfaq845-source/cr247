@@ -1,7 +1,7 @@
 # ============================================================
 #  CR247 UAE - EDIT THIS FILE, then run: python3 build.py
 # ============================================================
-SITE_URL   = "https://cr247uae.com"
+SITE_URL   = "https://www.cr247uae.com"   # must match the host Vercel serves (cr247uae.com redirects to www)
 BRAND      = "CR247 UAE"
 BRAND_AR   = "سي آر 247 الإمارات"
 
