@@ -19,7 +19,7 @@
       i = (n + s.length) % s.length;
       if (hb) hb.style.backgroundImage = 'url(' + s[i].src + ')';
       s.forEach(function (e, k) { e.classList.toggle('on', k === i); });
-      x.forEach(function (e, k) { e.classList.toggle('on', k === i); });
+      if (x.length === s.length) x.forEach(function (e, k) { e.classList.toggle('on', k === i); });
       d.forEach(function (e, k) { e.classList.toggle('on', k === i); e.setAttribute('aria-current', k === i ? 'true' : 'false'); });
     };
     var stop = function () { clearInterval(tm); };
@@ -65,12 +65,13 @@
       var name = g('n'), svc = g('s'), pick = g('p');
       var tyre = !!f.dataset.tyre;
       if (tyre) svc = f.dataset.svc;
-      if (!name || !svc || !pick) {
-        err.textContent = tyre ? 'Please enter your name and your location.' : 'Please enter your name, the service you need and the pick-up location.';
+      if (!svc) svc = 'Car recovery';
+      if (tyre ? (!name || !pick) : !pick) {
+        err.textContent = tyre ? 'Please enter your name and your location.' : 'Please enter your pick-up location.';
         err.hidden = false; return;
       }
       err.hidden = true;
-      var lines = ['Hello ' + f.dataset.brand + ',', 'Service: ' + svc, 'Name: ' + name];
+      var lines = ['Hello ' + f.dataset.brand + ',', 'Service: ' + svc, 'Name: ' + (name || 'Not provided')];
       if (tyre) {
         lines.push('Location: ' + pick);
         lines.push('Vehicle brand: ' + (g('b') || 'Not provided'));
