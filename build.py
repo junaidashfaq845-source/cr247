@@ -9,6 +9,7 @@ from data import SERVICES, LOCATIONS, HERO, LOCAL
 from services_content import SVC, MORE, DEEP
 from ar_pages import AR_MAP
 import ar_pages
+import intent_pages as IP
 
 # Tyre and battery pages are reachable from the footer only (not in the menu, cards or strips).
 TB_SLUGS = ("tyre-replacement", "flat-tyre-assistance", "battery-replacement", "battery-jump-start")
@@ -17,12 +18,15 @@ TB = [x for x in SERVICES if x[0] in TB_SLUGS]
 HOME_CARDS = [x for x in SERVICES if x[0] not in TB_SLUGS or x[0] in ("tyre-replacement", "battery-replacement")]
 # The homepage also shows the tyre replacement and battery replacement cards (the other tyre/battery pages stay footer-only).
 HOME_SERVICES = MAIN + [x for x in TB if x[0] in ("tyre-replacement", "battery-replacement")]
+# breakdown recovery and roadside assistance are the lead priority: show them first
+_PRIO = ("breakdown-recovery", "roadside-assistance")
+HOME_SERVICES = [x for x in HOME_SERVICES if x[0] in _PRIO] + [x for x in HOME_SERVICES if x[0] not in _PRIO]
 TYRE_SLUGS = ("tyre-replacement", "flat-tyre-assistance")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIST_FINAL = os.path.join(HERE, "dist")
 DIST = os.path.join(HERE, "dist.tmp")
-CSS_VERSION = "20261219-2"
+CSS_VERSION = "20261219-3"
 APPJS_VERSION = "20261219-2"   # also bump the app.js ?v= in footer() when app.js changes
 TODAY = datetime.date.today().isoformat()
 
@@ -167,6 +171,21 @@ def footer(depth, plain=False):
         ("Send your location pin on WhatsApp for a quote." if plain else "Send your location pin and destination on WhatsApp and we reply with a quote."),
         "".join("<li>%s%s</li>" % (TICK, t) for t in (("4x4 desert recovery", "Flatbed towing", "Motorcycle recovery") if plain else ("Flatbed towing, no wheel drag", "Cars, SUVs, 4x4s and motorcycles", "Call or WhatsApp for a quote"))), svc, loc, tb, C.PHONE_E164, PH, C.PHONE_DISPLAY, wa_link(msg), WA, C.EMAIL, MAIL,
         datetime.date.today().year, C.BRAND, credit, wa_link(msg), C.BRAND, WA, C.PHONE_E164, C.PHONE_DISPLAY, C.PHONE_DISPLAY, PH, p)
+
+def lead_block(p, loc_slug=None):
+    """Prominent links to the breakdown and roadside pages (one emirate, or all of them)."""
+    if loc_slug:
+        links = IP.links_for(loc_slug)
+        if not links:
+            return ""
+        n = [l["en"] for l in LOCATIONS if l["slug"] == loc_slug][0]
+        return ('<section class="leadb"><div class="w"><h2>Broken down in %s?</h2><ul class="chips">%s</ul></div></section>') % (
+            n, "".join('<li class="lnk"><a href="%s%s/">%s</a></li>' % (p, h, t) for t, h in links))
+    bd = "".join('<li><a href="%s%s/">%s</a></li>' % (p, h, n) for n, h in IP.all_links("breakdown-recovery"))
+    ra = "".join('<li><a href="%s%s/">%s</a></li>' % (p, h, n) for n, h in IP.all_links("roadside-assistance"))
+    return ('<section class="leadb"><div class="w"><h2>Broken down or stuck at the roadside?</h2>'
+            '<p><strong><a href="%sservices/breakdown-recovery/">Breakdown recovery</a> in</strong></p><ul class="chips">%s</ul>'
+            '<p><strong><a href="%sservices/roadside-assistance/">Roadside assistance</a> in</strong></p><ul class="chips">%s</ul></div></section>') % (p, bd, p, ra)
 
 def cta(msg):
     return ('<div class="cta"><a class="btn b1" href="tel:%s">%sCall %s</a>'
@@ -334,7 +353,7 @@ def home():
     website = {"@context": "https://schema.org", "@type": "WebSite", "@id": C.SITE_URL + "/#website", "url": C.SITE_URL + "/", "name": C.BRAND, "inLanguage": ["en", "ar"],
                "publisher": {"@id": C.SITE_URL + "/#business"}}
     body = head(title, desc, "/", depth, "og.jpg", [org_schema(), website, faq_schema(faqs)]) + header(depth) + \
-        '<main id="top">' + hero + mq + about + services + coverage + steps + why + faq + contact(msg) + "</main>" + footer(depth)
+        '<main id="top">' + hero + mq + lead_block("") + about + services + coverage + steps + why + faq + contact(msg) + "</main>" + footer(depth)
     return "index.html", body
 
 # ---------------------------------------------------------------- location pages
@@ -393,7 +412,7 @@ def location(l):
     desc = fit_desc(["Car recovery and towing in %s (%s)." % (l["en"], l["kw"].split(" | ")[0]), "Flatbed, breakdown, accident and roadside help.", "Call or WhatsApp %s." % C.PHONE_DISPLAY])
     schema = [org_schema(), crumbs([("Home", "/"), ("Car recovery " + l["en"], path)]), faq_schema([(E(q), E(a)) for q, a in faqs])]
     body = head(title, desc, path, depth, l["img"] + ".webp" if False else "og.jpg", schema) + header(depth) + \
-        '<main id="top">' + hero + strips + intro + notes + svc + areas + faq + near + contact(msg, l["en"]) + "</main>" + footer(depth)
+        '<main id="top">' + hero + strips + lead_block("../", l["slug"]) + intro + notes + svc + areas + faq + near + contact(msg, l["en"]) + "</main>" + footer(depth)
     return l["slug"] + "/index.html", body
 
 
@@ -514,12 +533,14 @@ def service(sv):
     title = fit_title("%s UAE | %s" % (en, ar_name))
     if len(title) > 65:
         title = fit_title("%s UAE" % en)
+    if slug in _PRIO:
+        title = "%s UAE 24/7 | %s | %s" % (en, local_phone(), ar_name)
     desc_m = fit_desc(["%s across the UAE (%s)." % (en, ar_name), desc, "Call or WhatsApp %s." % C.PHONE_DISPLAY])
     svc_schema = {"@context": "https://schema.org", "@type": "Service", "name": en, "serviceType": en, "url": C.SITE_URL + path,
                   "provider": {"@id": C.SITE_URL + "/#business"}, "areaServed": {"@type": "Country", "name": "United Arab Emirates"}, "description": desc}
     schema = [org_schema(), svc_schema, crumbs([("Home", "/"), ("Services", "/#services"), (en, path)]), faq_schema([(E(q), E(a)) for q, a in faqs])]
     body = head(title, desc_m, path, depth, "og.jpg", schema) + header(depth, "service") + \
-        '<main id="top">' + hero + intro + roadside_cards + good + deep + extra_mid + tq_sec + related + faq + contact(msg, "", en, "Need %s right now?" % en.lower(), slug in TYRE_SLUGS) + "</main>" + footer(depth)
+        '<main id="top">' + hero + (lead_block("../../") if slug in _PRIO else "") + intro + roadside_cards + good + deep + extra_mid + tq_sec + related + faq + contact(msg, "", en, "Need %s right now?" % en.lower(), slug in TYRE_SLUGS) + "</main>" + footer(depth)
     return "services/%s/index.html" % slug, body
 
 
@@ -675,6 +696,7 @@ def main():
     pages = [home()] + [location(l) for l in LOCATIONS] + [liwa()] + [service(sv) for sv in SERVICES]
     import sys
     pages += ar_pages.pages(sys.modules[__name__])
+    pages += IP.pages(sys.modules[__name__])
     urls = []
     used = {"og.jpg", "logo-small.webp", "logo-car-recovery-247-uae.webp"}
     for rel, html in pages:
