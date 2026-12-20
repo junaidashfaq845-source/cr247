@@ -413,9 +413,13 @@ def location(l):
     near = ('<section class="soft"><div class="w cov1"><div class="head"><h2>Other places we serve</h2></div><ul class="chips">%s'
             '<li><a href="../liwa-desert-car-recovery/">Car recovery Liwa</a></li><li><a href="../">All UAE car recovery</a></li></ul></div></section>') % "".join(
         '<li><a href="../%s/">Car recovery %s</a></li>' % (o["slug"], o["en"]) for o in others)
-    title = "Car Recovery %s 24/7 | %s | ريكفري %s" % (l["en"], local_phone(), l["ar"])
+    # Search Console: people search "<city> car towing" and "rak recovery", so titles carry "Towing" and the RAK short name
+    _n = "Ras Al Khaimah (RAK)" if l["slug"] == "car-recovery-ras-al-khaimah" else l["en"]
+    title = "Car Recovery & Towing %s 24/7 | %s | ريكفري %s" % (_n, local_phone(), l["ar"])
     if len(title) > 72:
-        title = "Car Recovery %s 24/7 | %s" % (l["en"], local_phone())
+        title = "Car Recovery & Towing %s 24/7 | %s" % (_n, local_phone())
+    if len(title) > 72:
+        title = "Car Recovery %s 24/7 | %s" % (_n, local_phone())
     desc = fit_desc(["Car recovery and towing in %s (%s)." % (l["en"], l["kw"].split(" | ")[0]), "Flatbed, breakdown, accident and roadside help.", "Call or WhatsApp %s." % C.PHONE_DISPLAY])
     schema = [org_schema(), crumbs([("Home", "/"), ("Car recovery " + l["en"], path)]), faq_schema([(E(q), E(a)) for q, a in faqs])]
     body = head(title, desc, path, depth, l["img"] + ".webp" if False else "og.jpg", schema) + header(depth) + \

@@ -200,14 +200,14 @@ def ar_location(B, l):
     path = "/ar/%s/" % l["slug"]
     en_path = "/%s/" % l["slug"]
     msg = "مرحباً %s، أحتاج ريكفري في %s. (من الموقع العربي)" % (C.BRAND, city)
-    title = "ريكفري %s 24 ساعة | %s | سطحة وونش" % (city, phone)
+    title = "ريكفري %s 24 ساعة | %s | ونش وسطحة %s" % (city, phone, city)  # people search "ونش <city>"
     desc = "ريكفري %s وسحب سيارات على مدار 24 ساعة: سطحة، ونش، أعطال وحوادث. اتصل أو واتساب %s وأرسل موقعك في %s." % (city, phone, city)
     faqs = faq_items(city)
     crumbs = B.crumbs([("الرئيسية", "/ar/"), ("ريكفري " + city, path)])
     head, p = ar_head(B, title, desc, path, en_path, [B.org_schema(), crumbs, B.faq_schema(faqs)], phone)
     hero = ('<div class="hero lhero"><div class="hbg"><img class="hs on" src="%simages/%s.webp" alt="ريكفري وسطحة في %s" width="1280" height="720" fetchpriority="high" decoding="async"><div class="ov"></div></div>'
             '<div class="w hbody"><nav class="crumb" aria-label="مسار التنقل"><a href="../">الرئيسية</a> / <span>ريكفري %s</span></nav>'
-            '<div class="htxt"><div class="ht on"><h1 class="hh">ريكفري %s 24 ساعة: سطحة وسحب سيارات</h1>'
+            '<div class="htxt"><div class="ht on"><h1 class="hh">ريكفري %s 24 ساعة: ونش وسطحة وسحب سيارات</h1>'
             '<p class="hp">تعطلت سيارتك في %s؟ اتصل أو أرسل موقعك على واتساب ونرتب سطحة إلى المكان الذي تختاره.</p></div></div>%s'
             '<ul class="ticks"><li>%sريكفري في %s</li><li>%sعلى مدار 24 ساعة</li><li>%sسطحات بدون سحب على العجلات</li><li>%sالسعر قبل الحجز</li></ul></div>'
             '<div class="hz" aria-hidden="true"></div></div>') % (p, l["img"], city, city, city, city, ar_cta(B, msg), B.TICK, city, B.TICK, B.TICK, B.TICK)
