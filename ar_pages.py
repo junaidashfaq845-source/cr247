@@ -189,7 +189,7 @@ def ar_home(B):
     cover = ('<section id="areas"><div class="w"><div class="head"><h2>ريكفري في جميع الإمارات</h2>'
              '<p>اختر إمارتك لترى المناطق التي نخدمها. تحتاج نقل سيارة بين إمارتين؟ أخبرنا بنقطة الاستلام والوجهة.</p></div>'
              '<div class="grid g3">%s</div></div></section>') % areas
-    body = (head + ar_header(p, "/", phone) + '<main id="top">' + hero + about + services_block(p) + cover + steps_block() +
+    body = (head + ar_header(p, "/", phone) + '<main id="top">' + hero + ar_lead_links(p) + about + services_block(p) + cover + steps_block() +
             faq_block(faqs) + contact_block(B, msg, phone) + "</main>" + ar_footer(B, p, msg, phone))
     return "ar/index.html", body
 
@@ -222,11 +222,177 @@ def ar_location(B, l):
         city, city, "".join("<li>%s</li>" % E(a) for a in area_names))
     others = "".join('<li><a href="../%s/">ريكفري %s</a></li>' % (o["slug"], o["ar"]) for o in LOCATIONS if o is not l)
     near = ('<section><div class="w cov1"><div class="head"><h2>إمارات أخرى نخدمها</h2></div><ul class="chips">%s'
-            '<li><a href="../">ريكفري الإمارات</a></li></ul></div></section>') % others
-    body = (head + ar_header(p, en_path, phone) + '<main id="top">' + hero + intro + services_block(p, city) + areas + steps_block() +
+            '<li><a href="../liwa-desert-car-recovery/">ريكفري ليوا</a></li><li><a href="../">ريكفري الإمارات</a></li></ul></div></section>') % others
+    body = (head + ar_header(p, en_path, phone) + '<main id="top">' + hero + ar_lead_links(p, l["slug"]) + intro + services_block(p, city) + areas + steps_block() +
             faq_block(faqs, city) + near + contact_block(B, msg, phone, city) + "</main>" + ar_footer(B, p, msg, phone))
     return "ar/%s/index.html" % l["slug"], body
 
 
 def pages(B):
     return [ar_home(B)] + [ar_location(B, l) for l in LOCATIONS]
+
+
+# ============================================================
+#  Arabic lead pages: breakdown recovery and roadside assistance in the 4
+#  busiest emirates, plus Liwa. Twins of the English pages (hreflang).
+# ============================================================
+import intent_pages as IP
+
+AR_ROADS = {
+    "dubai": ["شارع الشيخ زايد (E11)", "شارع الخيل (E44)", "شارع الإمارات (E611)",
+              "شارع الشيخ محمد بن زايد (E311)", "شارع الاتحاد", "شارع القدرة"],
+    "abu-dhabi": ["طريق أبوظبي – دبي (E11)", "طريق أبوظبي – العين (E22)", "شارع الشيخ زايد بن سلطان",
+                  "شارع الخليج العربي", "طريق مصفح (E30)", "شارع الشيخ محمد بن راشد"],
+    "sharjah": ["شارع الاتحاد (E11)", "شارع الإمارات (E611)", "شارع الشيخ محمد بن زايد (E311)",
+                "شارع الوحدة", "شارع الملك فيصل", "طريق الخان"],
+    "ajman": ["شارع الشيخ محمد بن زايد (E311)", "شارع الإمارات (E611)", "شارع الشيخ خليفة بن زايد",
+              "شارع الاتحاد", "كورنيش عجمان", "شارع الشيخ عمار بن حميد"],
+}
+AR_TO = {"dubai": "باتجاه أبوظبي أو باتجاه الشارقة", "abu-dhabi": "باتجاه دبي أو باتجاه العين",
+         "sharjah": "باتجاه دبي أو باتجاه عجمان", "ajman": "باتجاه الشارقة أو باتجاه أم القيوين"}
+LOCS = {l["slug"]: l for l in LOCATIONS}
+
+# hreflang pairs for the lead pages and Liwa (English path -> Arabic path)
+for _c in IP.CITIES:
+    for _k in IP.KINDS:
+        AR_MAP["/%s/" % IP.slug(_k, _c)] = "/ar/%s/" % IP.slug(_k, _c)
+AR_MAP["/liwa-desert-car-recovery/"] = "/ar/liwa-desert-car-recovery/"
+
+
+def ar_lead_links(p, loc_slug=None):
+    """Arabic block of links to the Arabic breakdown / roadside pages."""
+    if loc_slug:
+        c = [c for c, d in IP.CITIES.items() if d["loc"] == loc_slug]
+        if not c:
+            return ""
+        c = c[0]; n = LOCS[loc_slug]["ar"]
+        return ('<section class="leadb"><div class="w"><h2>سيارتك معطلة في %s؟</h2><ul class="chips">'
+                '<li class="lnk"><a href="%sar/%s/">ريكفري سيارات معطلة في %s</a></li>'
+                '<li class="lnk"><a href="%sar/%s/">المساعدة على الطريق في %s</a></li></ul></div></section>') % (
+            n, p, IP.slug("breakdown-recovery", c), n, p, IP.slug("roadside-assistance", c), n)
+    bd = "".join('<li><a href="%sar/%s/">%s</a></li>' % (p, IP.slug("breakdown-recovery", c), LOCS[d["loc"]]["ar"]) for c, d in IP.CITIES.items())
+    ra = "".join('<li><a href="%sar/%s/">%s</a></li>' % (p, IP.slug("roadside-assistance", c), LOCS[d["loc"]]["ar"]) for c, d in IP.CITIES.items())
+    return ('<section class="leadb"><div class="w"><h2>سيارتك معطلة أو تحتاج مساعدة على الطريق؟</h2>'
+            '<p><strong>ريكفري السيارات المعطلة في</strong></p><ul class="chips">%s</ul>'
+            '<p><strong>المساعدة على الطريق في</strong></p><ul class="chips">%s</ul></div></section>') % (bd, ra)
+
+
+def ar_lead_page(B, kind, city):
+    d = IP.CITIES[city]; l = LOCS[d["loc"]]; n = l["ar"]
+    phone = B.local_phone()
+    sl = IP.slug(kind, city)
+    path = "/ar/%s/" % sl
+    en_path = "/%s/" % sl
+    bd = kind == "breakdown-recovery"
+    label = "ريكفري السيارات المعطلة" if bd else "المساعدة على الطريق"
+    msg = ("مرحباً %s، سيارتي معطلة في %s وأحتاج ريكفري. (من الموقع العربي)" if bd else
+           "مرحباً %s، أحتاج مساعدة على الطريق في %s. (من الموقع العربي)") % (C.BRAND, n)
+    img = "roadside-assistance-highway-breakdown" if bd else "roadside-assistance-warning-triangle"
+    if bd:
+        title = "سيارة معطلة في %s؟ ريكفري 24 ساعة | %s" % (n, phone)
+        desc = "سيارتك تعطلت في %s؟ ريكفري سيارات معطلة على مدار 24 ساعة بالسطحة، أو حل سريع في الموقع. اتصل أو واتساب %s وأرسل اللوكيشن." % (n, phone)
+        h1 = "سيارتك معطلة في %s؟ ريكفري 24 ساعة" % n
+        sub = "المحرك توقف، الحرارة ارتفعت أو السيارة لا تشتغل؟ اتصل أو أرسل موقعك على واتساب. نحل المشكلة في الموقع إن أمكن، أو ننقل السيارة بالسطحة إلى ورشتك."
+    else:
+        title = "المساعدة على الطريق %s 24 ساعة | %s | بطارية وإطار" % (n, phone)
+        desc = "مساعدة على الطريق في %s على مدار 24 ساعة: شحن بطارية، تبديل إطار، فتح السيارة، وريكفري عند الحاجة. اتصل أو واتساب %s." % (n, phone)
+        h1 = "المساعدة على الطريق في %s، 24 ساعة" % n
+        sub = "بطارية فارغة، إطار مثقوب، المفتاح داخل السيارة أو السيارة لا تشتغل؟ اتصل أو أرسل موقعك على واتساب ونساعدك في مكانك، أو ننقل السيارة إذا لزم."
+    faqs = ([("كم تكلفة ريكفري السيارة المعطلة في %s؟" % n,
+              "السعر يعتمد على المسافة إلى الورشة، ونوع السيارة، ومكانها (طريق سريع أو موقف أو شارع جانبي)، وهل يمكن تحميلها بشكل عادي. أرسل موقعك والوجهة ونوع السيارة على واتساب ونعطيك السعر قبل أي حجز."),
+             ("هل أكمل القيادة إلى الورشة؟", "إذا ارتفعت الحرارة أو فقدت السيارة قوتها أو خرج دخان أو صوت قوي، توقف. القيادة أكثر قد تحوّل إصلاحاً بسيطاً إلى إصلاح كبير."),
+             ("هل تنقلون السيارة إلى الميكانيكي أو الوكالة التي أختارها؟", "نعم، أرسل لنا اسم الورشة أو الوكالة أو موقعها ونوصل السيارة إليها."),
+             ("تعطلت سيارتي على %s، كيف أخبركم بمكاني؟" % AR_ROADS[city][0], "أرسل اللوكيشن على واتساب وأضف أقرب مخرج والاتجاه الذي كنت تسير فيه، وهذا يكفي ليجدك السائق."),
+             ("هل تعملون ليلاً وفي العطل في %s؟" % n, "نعم، نستقبل الاتصالات ورسائل واتساب 24 ساعة طوال أيام الأسبوع، بما في ذلك العطل الرسمية.")] if bd else
+            [("كم تكلفة المساعدة على الطريق في %s؟" % n, "تعتمد على المشكلة (بطارية، إطار، فتح السيارة) ومكانك والوقت. أخبرنا على واتساب ونعطيك السعر قبل أن نأتي."),
+             ("هل يمكن شحن البطارية في موقف تحت الأرض؟", "غالباً نعم. أخبرنا باسم المبنى ورقم الطابق وأي حد للارتفاع لنحضر المعدات المناسبة."),
+             ("عندي إطار مثقوب ولا يوجد إطار احتياطي، ماذا تفعلون؟", "نستطيع نقل السيارة بالسطحة إلى محل الإطارات أو ورشتك. أخبرنا بموقعك ومقاس الإطار إن كنت تعرفه."),
+             ("ماذا لو لم يمكن إصلاح السيارة على الطريق؟", "عندها ننقلها بالسطحة إلى الورشة أو الوكالة أو العنوان الذي تختاره."),
+             ("هل المساعدة على الطريق متوفرة 24 ساعة في %s؟" % n, "نعم، اتصل أو أرسل واتساب في أي وقت، ليلاً أو نهاراً، طوال أيام الأسبوع.")])
+    crumbs = B.crumbs([("الرئيسية", "/ar/"), ("ريكفري " + n, "/ar/%s/" % l["slug"]), (label + " " + n, path)])
+    svc = {"@context": "https://schema.org", "@type": "Service", "name": "%s %s" % (label, n), "serviceType": label,
+           "url": C.SITE_URL + path, "provider": {"@id": C.SITE_URL + "/#business"}, "areaServed": {"@type": "City", "name": n}, "description": desc}
+    head, p = ar_head(B, title, desc, path, en_path, [B.org_schema(), svc, crumbs, B.faq_schema(faqs)], phone)
+    hero = ('<div class="hero lhero"><div class="hbg"><img class="hs on" src="%simages/%s.webp" alt="سيارة متوقفة على كتف الطريق مع إشارات التحذير" width="1280" height="720" fetchpriority="high" decoding="async"><div class="ov"></div></div>'
+            '<div class="w hbody"><nav class="crumb" aria-label="مسار التنقل"><a href="../">الرئيسية</a> / <a href="../%s/">ريكفري %s</a> / <span>%s</span></nav>'
+            '<div class="htxt"><div class="ht on"><h1 class="hh">%s</h1><p class="hp">%s</p></div></div>%s'
+            '<ul class="ticks"><li>%sفي أي مكان في %s</li><li>%sعلى مدار 24 ساعة</li><li>%sحل سريع أولاً، والسحب عند الحاجة</li><li>%sالسعر قبل الحجز</li></ul></div>'
+            '<div class="hz" aria-hidden="true"></div></div>') % (p, img, l["slug"], n, label, E(h1), E(sub), ar_cta(B, msg), B.TICK, n, B.TICK, B.TICK, B.TICK)
+    now = ('<section class="soft"><div class="w about"><div><h2>متوقف الآن؟ افعل هذا أولاً</h2>'
+           '<p class="qa"><strong>باختصار:</strong> %s يقدم %s في %s على مدار 24 ساعة. اتصل أو أرسل واتساب على %s مع اللوكيشن ونوع السيارة وما حدث، ونخبرك بالخطوة التالية والسعر.</p>'
+           '<ul class="tick"><li>شغّل إشارات التحذير فوراً، وإن أمكن انتقل إلى كتف الطريق أو أقصى اليمين.</li>'
+           '<li>على الطريق السريع، أخرج الجميع من الجهة البعيدة عن السيارات وقفوا خلف الحاجز، لا أمام السيارة.</li>'
+           '<li>ضع مثلث التحذير خلف السيارة بمسافة كافية إذا كان ذلك آمناً.</li>'
+           '<li>أرسل لنا اللوكيشن على واتساب. على الطريق السريع أضف أقرب مخرج والاتجاه، مثلاً %s.</li>'
+           '<li>إذا خرج بخار أو دخان، لا تفتح غطاء المحرك.</li></ul></div></div></section>') % (C.BRAND, label, n, ltr(phone), AR_TO[city])
+    if bd:
+        cards = [("مشاكل البطارية", "الحرارة تُتعب البطارية. صوت طقطقة أو عدم إضاءة الطبلون يعني غالباً بطارية فارغة، ويحلها شحن البطارية أو تبديلها."),
+                 ("ارتفاع الحرارة", "ارتفاع مؤشر الحرارة أو خروج بخار يعني توقف فوراً. القيادة قد تتلف المحرك، لذلك ننقل السيارة بالسطحة إلى ورشتك."),
+                 ("انفجار الإطار", "الطرق الحارة والسرعة العالية تُتعب الإطارات. نساعدك في تغيير الإطار، أو ننقل السيارة إذا تضررت العجلة."),
+                 ("عطل في المحرك أو القير", "فقدان القوة أو أضواء تحذير أو قير لا يتعشق: ننقل السيارة إلى الميكانيكي أو الوكالة."),
+                 ("أعطال كهربائية", "سيارة تنطفئ أثناء القيادة أو لا تدور؟ صف لنا ما حدث ونخبرك بالخطوة الصحيحة."),
+                 ("المفتاح أو غير ذلك", "المفتاح داخل السيارة؟ نساعدك في فتحها. لست متأكداً من المشكلة؟ اتصل ونعرف السبب معاً.")]
+        what_h = "ريكفري السيارات المعطلة في %s: إصلاح أم سحب؟" % n
+        what_p = "أخبرنا ماذا فعلت السيارة قبل أن تتوقف. إذا كان الحل السريع ممكناً فهو غالباً الأوفر، وإلا ننقلها بالسطحة."
+    else:
+        cards = [("شحن البطارية", "السيارة لا تشتغل في الموقف أو أمام البيت؟ شحن البطارية غالباً يحل المشكلة خلال دقائق من وصولنا."),
+                 ("الإطار المثقوب", "نساعدك في تركيب الإطار الاحتياطي، أو ننقل السيارة إلى محل الإطارات إذا لم يوجد احتياطي."),
+                 ("فتح السيارة", "المفتاح داخل السيارة؟ أخبرنا بموقعك وموديل السيارة ونساعدك في الدخول إليها."),
+                 ("تبديل البطارية", "إذا انتهت البطارية نستبدلها في موقعك عندما يكون ذلك ممكناً، أو في الورشة."),
+                 ("ريكفري عند الحاجة", "إذا لم يمكن إصلاح المشكلة على الطريق، ننقل السيارة بالسطحة إلى ورشتك."),
+                 ("لست متأكداً من المشكلة؟", "صف لنا ما تفعله السيارة أو أرسل فيديو قصير على واتساب ونخبرك بالخطوة التالية.")]
+        what_h = "خدمات المساعدة على الطريق في %s" % n
+        what_p = "أغلب التوقفات على الطريق مشاكل بسيطة. نجرب الحل السريع أولاً، ولا ننقل السيارة إلا إذا لم يمكن إصلاحها في مكانها."
+    what = ('<section id="services"><div class="w"><div class="head"><h2>%s</h2><p>%s</p></div><div class="grid g3 lcards">%s</div></div></section>') % (
+        E(what_h), E(what_p), "".join('<div class="step"><h3>%s</h3><p>%s</p></div>' % (E(t), E(x)) for t, x in cards))
+    roads = ('<section class="soft" id="areas"><div class="w cov1"><div class="head"><h2>أين نساعد في %s</h2>'
+             '<p>الطرق السريعة والرئيسية والمناطق السكنية والمواقف. نؤكد التوفر لموقعك بالتحديد عند التواصل.</p></div>'
+             '<h3>الطرق الرئيسية</h3><ul class="chips">%s</ul><h3 style="margin-top:22px">المناطق</h3><ul class="chips">%s</ul>'
+             '<p style="margin-top:18px"><a href="../%s/">كل خدمات الريكفري في %s &larr;</a></p></div></section>') % (
+        n, "".join("<li>%s</li>" % E(r) for r in AR_ROADS[city]), "".join("<li>%s</li>" % E(a[1]) for a in l["areas"][:14] if a[1]), l["slug"], n)
+    other = "roadside-assistance" if bd else "breakdown-recovery"
+    olabel = "المساعدة على الطريق" if bd else "ريكفري السيارات المعطلة"
+    near = ('<section><div class="w cov1"><div class="head"><h2>%s في إمارات أخرى</h2></div><ul class="chips">%s'
+            '<li class="lnk"><a href="../%s/">%s في %s</a></li><li><a href="%s%s/" hreflang="en" lang="en">English page</a></li></ul></div></section>') % (
+        label, "".join('<li><a href="../%s/">%s %s</a></li>' % (IP.slug(kind, c), label, LOCS[dd["loc"]]["ar"]) for c, dd in IP.CITIES.items() if c != city),
+        IP.slug(other, city), olabel, n, p, sl)
+    body = (head + ar_header(p, en_path, phone) + '<main id="top">' + hero + now + what + roads + faq_block(faqs, n) +
+            near + contact_block(B, msg, phone, n) + "</main>" + ar_footer(B, p, msg, phone))
+    return "ar/%s/index.html" % sl, body
+
+
+def ar_liwa(B):
+    phone = B.local_phone()
+    path = "/ar/liwa-desert-car-recovery/"
+    en_path = "/liwa-desert-car-recovery/"
+    msg = "مرحباً %s، أحتاج ريكفري في ليوا. (من الموقع العربي)" % C.BRAND
+    title = "ريكفري ليوا 24 ساعة | %s | سحب سيارات من الرمال" % phone
+    desc = "ريكفري ليوا وسحب سيارات الدفع الرباعي من الرمال، سحب السيارات المعطلة والمساعدة على الطريق في ليوا. اتصل أو واتساب %s وأرسل اللوكيشن." % phone
+    faqs = [("هل تقدمون ريكفري في صحراء ليوا وقرب تل مرعب؟", "نعم، أرسل اللوكيشن وأقرب معلم ونؤكد خطة الإنقاذ ووقت الوصول المتوقع عند التواصل."),
+            ("سيارتي غرزت في الرمل، ماذا أفعل؟", "لا تستمر في الضغط على البنزين لأن العجلات تغرز أكثر. ابقَ مع السيارة، احتفظ بالماء وهاتف مشحون، وأرسل لنا اللوكيشن."),
+            ("كم تكلفة ريكفري ليوا؟", "السعر يعتمد على مكان السيارة ومدى غرزها في الرمل ونوعها والوجهة. أرسل التفاصيل على واتساب ونعطيك السعر قبل البدء."),
+            ("هل تنقلون السيارة من ليوا إلى أبوظبي أو دبي؟", "نعم، إذا لم يمكن قيادة السيارة ننقلها بالسطحة إلى الورشة أو العنوان الذي تختاره.")]
+    crumbs = B.crumbs([("الرئيسية", "/ar/"), ("ريكفري أبوظبي", "/ar/car-recovery-abu-dhabi/"), ("ريكفري ليوا", path)])
+    head, p = ar_head(B, title, desc, path, en_path, [B.org_schema(), crumbs, B.faq_schema(faqs)], phone)
+    hero = ('<div class="hero lhero"><div class="hbg"><img class="hs on" src="%simages/liwa-4x4-winch-recovery.webp" alt="فني ريكفري يربط حبل السحب بسيارة دفع رباعي غارزة في الرمل" width="1280" height="720" fetchpriority="high" decoding="async"><div class="ov"></div></div>'
+            '<div class="w hbody"><nav class="crumb" aria-label="مسار التنقل"><a href="../">الرئيسية</a> / <a href="../car-recovery-abu-dhabi/">ريكفري أبوظبي</a> / <span>ريكفري ليوا</span></nav>'
+            '<div class="htxt"><div class="ht on"><h1 class="hh">ريكفري ليوا: سحب سيارات الدفع الرباعي من الرمال 24 ساعة</h1>'
+            '<p class="hp">سيارتك غرزت في الرمل أو تعطلت على طريق في ليوا؟ اتصل أو أرسل اللوكيشن على واتساب ونرتب الإنقاذ.</p></div></div>%s'
+            '<ul class="ticks"><li>%sإنقاذ سيارات الدفع الرباعي</li><li>%sسحب السيارات المعطلة</li><li>%sسحب الدراجات النارية</li><li>%sالسعر قبل البدء</li></ul></div>'
+            '<div class="hz" aria-hidden="true"></div></div>') % (p, ar_cta(B, msg), B.TICK, B.TICK, B.TICK, B.TICK)
+    intro = ('<section class="soft"><div class="w about"><div><h2>ريكفري في صحراء ليوا</h2>'
+             '<p class="qa"><strong>باختصار:</strong> %s يقدم ريكفري سيارات الدفع الرباعي في الصحراء، وسحب السيارات المعطلة، والمساعدة على الطريق، وسحب الدراجات النارية في ليوا. اتصل أو أرسل واتساب على %s مع اللوكيشن ونؤكد لك الخطة.</p>'
+             '<p>ليوا على حافة الربع الخالي، حيث الرمال الناعمة والكثبان العالية والمسافات الطويلة بين الطرق تجعل الإنقاذ مختلفاً عن أعطال المدينة. السيارة التي تغرز على منحدر كثيب تحتاج المعدات المناسبة لإخراجها.</p>'
+             '<p>أرسل لنا اللوكيشن ونوع السيارة وموديلها ومدى غرز العجلات في الرمل، والصورة تساعد. نؤكد معك خطة الإنقاذ: سحب بالونش أو الحبل إلى أرض صلبة، وإذا لم يمكن قيادة السيارة ننقلها على الشاحنة.</p>'
+             '<h3>إذا علقت في الرمل</h3><ul class="tick"><li>لا تستمر في الضغط على البنزين، فالعجلات تغرز أكثر.</li><li>ابقَ مع السيارة ولا تمشِ بعيداً في الحر.</li>'
+             '<li>احتفظ بمياه الشرب وهاتف مشحون.</li><li>أرسل اللوكيشن وأقرب معلم على واتساب.</li></ul></div></div></section>') % (C.BRAND, ltr(phone))
+    body = (head + ar_header(p, en_path, phone) + '<main id="top">' + hero + intro + steps_block() + faq_block(faqs, "ليوا") +
+            contact_block(B, msg, phone, "ليوا") + "</main>" + ar_footer(B, p, msg, phone))
+    return "ar/liwa-desert-car-recovery/index.html", body
+
+
+_orig_pages = pages
+
+
+def pages(B):
+    return _orig_pages(B) + [ar_lead_page(B, k, c) for c in IP.CITIES for k in IP.KINDS] + [ar_liwa(B)]

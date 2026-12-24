@@ -96,7 +96,7 @@ def page(B, kind, city):
            '<ul class="facts"><li><strong>Call</strong><span><a href="tel:%s">%s</a>, the fastest way to reach us.</span></li>'
            '<li><strong>WhatsApp</strong><span>Send your pin, car model and a photo of the problem.</span></li>'
            '<li><strong>Where it goes</strong><span>Your garage, a dealership, home or the nearest workshop.</span></li></ul></div></section>') % (
-        C.BRAND, label.lower(), n, phone, d["to"], ar_kw, l["slug"], C.PHONE_E164, phone)
+        C.BRAND, label.lower(), n, phone, d["to"], ar_kw, slug(kind, city), C.PHONE_E164, phone)
 
     if bd:
         what = ('<section id="services"><div class="w"><div class="head"><h2>Breakdown recovery in %s: fix or tow?</h2>'
