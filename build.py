@@ -349,13 +349,14 @@ def home():
     faqs = [("Do you offer car recovery, <span lang=\"ar\" dir=\"rtl\">سحب السيارات</span> and <span lang=\"ar\" dir=\"rtl\">ريكفري</span> across the UAE?",
              "Yes. Whether you search for car recovery, <span lang=\"ar\" dir=\"rtl\">ريكفري دبي</span>, <span lang=\"ar\" dir=\"rtl\">سحب سيارات أبوظبي</span> or <span lang=\"ar\" dir=\"rtl\">سطحة الشارقة</span>, call or WhatsApp us and we arrange a flatbed."),
             ("What should I do if my car breaks down in the UAE?", "Switch on your hazard lights, move to the hard shoulder if you can, get everyone out on the side away from traffic and place a warning triangle behind the car. If anyone is hurt call 999. For a tow or roadside help, call or WhatsApp us with your location pin. <a href=\"guides/car-breakdown-uae-what-to-do/\">Full step-by-step guide</a>."),
+            ("Do you offer car recovery and towing in Abu Dhabi?", "Yes. We cover Abu Dhabi city, Mussafah, Khalifa City, Mohammed Bin Zayed City, Al Reem, Yas and the roads to Al Ain and Liwa, 24 hours a day. Call or WhatsApp your location pin for a quote. <a href=\"car-recovery-abu-dhabi/\">Car recovery in Abu Dhabi</a>."),
             ("Do you offer towing 24 hours a day?", "Yes. We take calls and WhatsApp messages day and night, every day of the week."),
             ("Which emirates do you cover?", "Dubai, Abu Dhabi, Sharjah, Ajman, Ras Al Khaimah, Fujairah, Umm Al Quwain and Al Ain. We confirm availability for your exact location when you contact us."),
             ("What vehicles can you tow?", "Cars, SUVs and 4x4s, luxury and sports cars, vans, commercial vehicles and motorcycles. Tell us the make and model so we send the right truck."),
             ("How much does car recovery cost?", "The price depends on the distance from pick-up to drop-off, the vehicle type and size, where the car is (road, car park, sand or off-road) and whether it needs winching. Send your location pin, destination and vehicle on WhatsApp and we reply with an exact quote before anything is booked."),
             ("Can you help if my keys are locked inside the car?", "Yes. Our lockout service helps you regain access. Call us with your location and car model.")]
     faq = '<section class="soft" id="faq"><div class="w faq"><div class="head"><h2>Questions drivers ask</h2></div>%s</div></section>' % faq_html(faqs)
-    title = "Car Recovery UAE 24/7 | %s | ريكفري الإمارات" % local_phone()
+    title = "Car Recovery & Towing Service UAE 24/7 | %s" % local_phone()
     desc = "24/7 car recovery and towing across the UAE (ريكفري الإمارات، سحب سيارات): flatbed, accident, breakdown, luxury and 4x4. Call or WhatsApp %s." % C.PHONE_DISPLAY
     website = {"@context": "https://schema.org", "@type": "WebSite", "@id": C.SITE_URL + "/#website", "url": C.SITE_URL + "/", "name": C.BRAND, "inLanguage": ["en", "ar"],
                "publisher": {"@id": C.SITE_URL + "/#business"}}
@@ -373,7 +374,7 @@ def location(l):
     others = [x for x in LOCATIONS if x is not l]
     hero = ('<div class="hero lhero"><div class="hbg"><img class="hs on" src="../images/%s.webp" alt="%s" width="1280" height="720" fetchpriority="high" decoding="async"><div class="ov"></div></div>'
             '<div class="w hbody"><nav class="crumb" aria-label="Breadcrumb"><a href="../">Home</a> / <span>Car recovery %s</span></nav>'
-            '<div class="htxt"><div class="ht on"><h1 class="hh">24/7 car recovery in %s %s</h1><p class="hp">%s</p></div></div>%s%s'
+            '<div class="htxt"><div class="ht on"><h1 class="hh">24/7 car recovery and towing service in %s %s</h1><p class="hp">%s</p></div></div>%s%s'
             '<ul class="ticks"><li>%sCar recovery in %s</li><li>%sOpen 24 hours, 7 days</li><li>%sFlatbed trucks, no wheel drag</li><li>%sCall or WhatsApp for a quote</li></ul></div>'
             '<div class="hz" aria-hidden="true"></div></div>') % (
         l["img"], E(l["alt"]), l["en"], l["en"], ar(l["ar"]), E(l["tag"]), cta(msg), hero_meta(), TICK, l["en"], TICK, TICK, TICK)
@@ -381,9 +382,10 @@ def location(l):
         l["en"], marquee([sv[1] for sv in MAIN], "mq1", 80),
         marquee([a[0] for a in l["areas"]] + [k for k in l.get("link_areas", {})], "mq2", 60, " rev"))
     intro = ('<section class="soft"><div class="w about"><div><h2>Car recovery and towing in %s</h2><p class="qa"><strong>Quick answer:</strong> ' + C.BRAND + ' provides flatbed car recovery, towing and roadside assistance in %s. Call or WhatsApp ' + C.PHONE_DISPLAY + ' with your location and destination and we reply with a quote.</p>%s'
+             '<p>Need a tow truck or a car recovery service near you in %s? Send your location pin on WhatsApp, or call, and we tell you the price before anything is booked.</p>'
              '<p class="arp k" lang="ar" dir="rtl">%s · <a href="../ar/%s/">الصفحة بالعربية</a></p></div>'
              '<ul class="facts">%s</ul></div></section>') % (
-        l["en"], l["en"], "".join("<p>%s</p>" % E(p) for p in l["intro"]), l["kw"], l["slug"],
+        l["en"], l["en"], "".join("<p>%s</p>" % E(p) for p in l["intro"]), l["en"], l["kw"], l["slug"],
         "".join("<li><strong>%s</strong><span>%s</span></li>" % (E(a), E(b)) for a, b in l["sits"]))
     # service cards for this page: same cards as the homepage, location name added to every service
     cards = "".join(
@@ -416,6 +418,8 @@ def location(l):
     # Search Console: people search "<city> car towing" and "rak recovery", so titles carry "Towing" and the RAK short name
     _n = "Ras Al Khaimah (RAK)" if l["slug"] == "car-recovery-ras-al-khaimah" else l["en"]
     title = "Car Recovery & Towing %s 24/7 | %s | ريكفري %s" % (_n, local_phone(), l["ar"])
+    if l["slug"] == "car-recovery-abu-dhabi":  # owner-run area: match "car recovery service in abu dhabi"
+        title = "Car Recovery & Towing Service Abu Dhabi 24/7 | %s" % local_phone()
     if len(title) > 72:
         title = "Car Recovery & Towing %s 24/7 | %s" % (_n, local_phone())
     if len(title) > 72:
