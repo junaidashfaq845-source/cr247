@@ -13,8 +13,8 @@ const FIELDS = ['phone', 'whatsapp', 'email', 'gtm_id', 'ga4_id', 'credit_name',
 function validate(c) {
   const e = [];
   const v = (k) => (typeof c[k] === 'string' ? c[k].trim() : '');
-  if (!phoneOk(v('phone'))) e.push('Phone: use the international format, for example +971 XX XXX XXXX');
-  if (!phoneOk(v('whatsapp'))) e.push('WhatsApp: use the international format, for example +971 XX XXX XXXX');
+  if (!phoneOk(v('phone'))) e.push('Phone: use the international format, for example +971 50 239 3285');
+  if (!phoneOk(v('whatsapp'))) e.push('WhatsApp: use the international format, for example +971 50 239 3285');
   if (!emailOk(v('email'))) e.push('Email: enter a valid email address');
   if (v('gtm_id') && !/^GTM-[A-Z0-9]{4,12}$/.test(v('gtm_id'))) e.push('GTM ID: looks like GTM-ABC1234 (or leave empty)');
   if (v('ga4_id') && !/^G-[A-Z0-9]{6,14}$/.test(v('ga4_id'))) e.push('GA4 ID: looks like G-ABC1234567 (or leave empty)');

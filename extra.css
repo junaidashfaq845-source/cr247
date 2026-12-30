@@ -25,7 +25,6 @@ a.sc.loc:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(0,0,0,.18)
 .cov1{max-width:1000px}
 .err{color:#b00020;font-weight:700;font-size:15px;margin:0}
 form .btn{width:100%}
-.btn[aria-disabled="true"]{cursor:default}
 .fb.cl{background:#E01B1B}
 .hero .hh .ar{text-align:left}
 .nav .tel{white-space:nowrap}

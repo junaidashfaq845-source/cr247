@@ -27,8 +27,8 @@ TYRE_SLUGS = ("tyre-replacement", "flat-tyre-assistance")
 HERE = os.path.dirname(os.path.abspath(__file__))
 DIST_FINAL = os.path.join(HERE, "dist")
 DIST = os.path.join(HERE, "dist.tmp")
-CSS_VERSION = "20261230-1"
-APPJS_VERSION = "20261230-1"
+CSS_VERSION = "20261219-4"
+APPJS_VERSION = "20261219-2"   # also bump the app.js ?v= in footer() when app.js changes
 TODAY = datetime.date.today().isoformat()
 
 PH = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/></svg>'
@@ -54,22 +54,6 @@ def city_phone(rel, html):
     html = html.replace("wa.me/" + d_main, "wa.me/" + d_new).replace('data-wa="%s"' % d_main, 'data-wa="%s"' % d_new)
     return html
 
-def disable_empty_contact_links(html):
-    def replace(match):
-        attrs, content = match.group(1), match.group(2)
-        href = re.search(r'\bhref="([^"]*)"', attrs)
-        if not href or href.group(1) not in ("tel:", "mailto:", ""):
-            return match.group(0)
-        kind = {"tel:": "Phone", "mailto:": "Email", "": "WhatsApp"}[href.group(1)]
-        attrs = re.sub(r'\s+(?:href|target|rel)="[^"]*"', "", attrs)
-        if kind == "Phone" and "[Phone number]" in content:
-            placeholder = ""
-        else:
-            placeholder = " [%s]" % {"Phone": "Phone number", "Email": "Email address", "WhatsApp": "WhatsApp number"}[kind]
-        return '<span%s aria-disabled="true">%s%s</span>' % (attrs, content, placeholder)
-
-    return re.sub(r'<a\b([^>]*)>(.*?)</a>', replace, html)
-
 def local_phone():
     d = re.sub(r"\D", "", C.PHONE_DISPLAY)
     if d.startswith("971") and len(d) == 12:
@@ -79,28 +63,7 @@ def local_phone():
 
 def wa_link(msg):
     from urllib.parse import quote
-    if not C.WHATSAPP_NUM:
-        return ""
     return "https://wa.me/%s?text=%s" % (C.WHATSAPP_NUM, quote(msg))
-
-def phone_action(label, cls=""):
-    if C.PHONE_E164:
-        return '<a%s href="tel:%s">%s%s</a>' % (
-            (' class="%s"' % cls) if cls else "", C.PHONE_E164, PH, label + " " + C.PHONE_DISPLAY)
-    return '<span%s aria-disabled="true">%s: %s</span>' % (
-        (' class="%s"' % cls) if cls else "", label, E(C.PHONE_DISPLAY))
-
-def whatsapp_action(label, msg, cls=""):
-    if C.WHATSAPP_NUM:
-        return '<a%s href="%s" target="_blank" rel="noopener">%s%s</a>' % (
-            (' class="%s"' % cls) if cls else "", wa_link(msg), WA, label)
-    return '<span%s aria-disabled="true">%s: [WhatsApp number]</span>' % (
-        (' class="%s"' % cls) if cls else "", label)
-
-def email_action():
-    if C.EMAIL:
-        return '<a href="mailto:%s">%s%s</a>' % (E(C.EMAIL), MAIL, E(C.EMAIL))
-    return '<span aria-disabled="true">[Email address]</span>'
 
 # ---------------------------------------------------------------- assets
 def build_css():
@@ -186,10 +149,9 @@ def header(depth, kind=None, plain=False):
     return ('<a class="skip" href="#top">Skip to content</a><header><div class="w nav">'
             '<a href="%s" aria-label="%s home"><img src="%simages/logo-small.webp" alt="%s" width="162" height="54"></a>'
             '<nav id="mainnav" aria-label="Main">%s</nav>'
-            '%s'
+            '<a class="btn b1 tel" href="tel:%s">%s<span>Call</span> %s</a>'
             '<button class="menu" id="menu" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mainnav"><i></i><i></i><i></i></button>'
-            '</div></header>') % (home or "./", C.BRAND, p, C.BRAND + (" logo" if plain else " logo, 24/7 car recovery and towing across the UAE"), n,
-                                   phone_action("Call", "btn b1 tel") if C.PHONE_E164 else phone_action("Phone", "btn b1 tel"))
+            '</div></header>') % (home or "./", C.BRAND, p, C.BRAND + (" logo" if plain else " logo, 24/7 car recovery and towing across the UAE"), n, C.PHONE_E164, PH, C.PHONE_DISPLAY)
 
 def footer(depth, plain=False):
     p = "../" * depth
@@ -209,30 +171,22 @@ def footer(depth, plain=False):
         credit += E(C.CREDIT_NAME)
     if C.CREDIT_WHATSAPP:
         credit += ' &middot; <a href="https://wa.me/%s" target="_blank" rel="noopener nofollow">WhatsApp</a>' % C.CREDIT_WHATSAPP
-    fcta = '<div class="fcta">%s%s</div>' % (
-        phone_action("Call now", "btn b1"), whatsapp_action("WhatsApp", msg, "btn b2"))
-    contact_links = '<li>%s</li><li>%s</li><li>%s</li>' % (
-        phone_action("Phone"), whatsapp_action("WhatsApp", msg), email_action())
-    fab_items = []
-    if C.WHATSAPP_NUM:
-        fab_items.append(whatsapp_action("WhatsApp", msg, "fb wa"))
-    if C.PHONE_E164:
-        fab_items.append(phone_action("Call", "fb cl"))
-    fab = '<div class="fab">%s</div>' % "".join(fab_items) if fab_items else ""
     return ('<footer><div class="w fg"><div class="f0"><img src="%simages/logo-small.webp" alt="%s logo" width="234" height="78" loading="lazy">'
-            '<p>%s</p>%s'
+            '<p>%s</p><div class="fcta"><a class="btn b1" href="tel:%s">%sCall now</a><a class="btn b2" href="%s" target="_blank" rel="noopener">%sWhatsApp</a></div>'
             '<p class="fnote">%s</p><ul class="ftick">%s</ul></div>'
             '<div><h3>Services</h3><ul>%s</ul></div>'
             '<div><h3>Car recovery in</h3><ul>%s</ul></div>'
             '<div><h3>Tyres &amp; battery</h3><ul>%s</ul></div>'
-            '<div><h3>Contact</h3><ul class="ci">%s<li><a href="' + "../" * _D + 'ar/" hreflang="ar" lang="ar">الموقع بالعربية</a></li><li><a href="' + "../" * _D + 'guides/">Driver guides</a></li></ul></div></div>'
+            '<div><h3>Contact</h3><ul class="ci"><li><a href="tel:%s">%s%s</a></li><li><a href="%s" target="_blank" rel="noopener">%sWhatsApp</a></li>'
+            '<li><a href="mailto:%s">%sEmail us</a></li><li><a href="' + "../" * _D + 'ar/" hreflang="ar" lang="ar">الموقع بالعربية</a></li><li><a href="' + "../" * _D + 'guides/">Driver guides</a></li></ul></div></div>'
             '<div class="w copy"><span>&copy; %s %s</span><span class="credit">%s</span></div></footer>'
-            '%s'
-            '<script src="%sassets/app.js?v=%s" defer></script></body></html>') % (
-        p, C.BRAND, ("Car recovery, towing and roadside assistance." if plain else "24/7 car recovery, towing and roadside assistance across the UAE."), fcta,
+            '<div class="fab"><a class="fb wa" href="%s" target="_blank" rel="noopener" aria-label="Chat with %s on WhatsApp" title="Chat on WhatsApp">%s</a>'
+            '<a class="fb cl" href="tel:%s" aria-label="Call %s" title="Call %s">%s</a></div>'
+            '<script src="%sassets/app.js?v=20261219-2" defer></script></body></html>') % (
+        p, C.BRAND, ("Car recovery, towing and roadside assistance." if plain else "24/7 car recovery, towing and roadside assistance across the UAE."), C.PHONE_E164, PH, wa_link(msg), WA,
         ("Send your location pin on WhatsApp for a quote." if plain else "Send your location pin and destination on WhatsApp and we reply with a quote."),
-        "".join("<li>%s%s</li>" % (TICK, t) for t in (("4x4 desert recovery", "Flatbed towing", "Motorcycle recovery") if plain else ("Flatbed towing, no wheel drag", "Cars, SUVs, 4x4s and motorcycles", "Call or WhatsApp for a quote"))), svc, loc, tb, contact_links,
-        datetime.date.today().year, C.BRAND, credit, fab, p, APPJS_VERSION)
+        "".join("<li>%s%s</li>" % (TICK, t) for t in (("4x4 desert recovery", "Flatbed towing", "Motorcycle recovery") if plain else ("Flatbed towing, no wheel drag", "Cars, SUVs, 4x4s and motorcycles", "Call or WhatsApp for a quote"))), svc, loc, tb, C.PHONE_E164, PH, C.PHONE_DISPLAY, wa_link(msg), WA, C.EMAIL, MAIL,
+        datetime.date.today().year, C.BRAND, credit, wa_link(msg), C.BRAND, WA, C.PHONE_E164, C.PHONE_DISPLAY, C.PHONE_DISPLAY, PH, p)
 
 def lead_block(p, loc_slug=None):
     """Prominent links to the breakdown and roadside pages (one emirate, or all of them)."""
@@ -250,16 +204,14 @@ def lead_block(p, loc_slug=None):
             '<p><strong><a href="%sservices/roadside-assistance/">Roadside assistance</a> in</strong></p><ul class="chips">%s</ul></div></section>') % (p, bd, p, ra)
 
 def cta(msg):
-    return '<div class="cta">%s%s</div>' % (
-        phone_action("Call", "btn b1") if C.PHONE_E164 else phone_action("Phone", "btn b1"),
-        whatsapp_action("WhatsApp", msg, "btn b2"))
+    return ('<div class="cta"><a class="btn b1" href="tel:%s">%sCall %s</a>'
+            '<a class="btn b2" href="%s" target="_blank" rel="noopener">%sWhatsApp us</a></div>') % (
+        C.PHONE_E164, PH, C.PHONE_DISPLAY, wa_link(msg), WA)
 
 def hero_meta():
     return '<p class="hero-meta"><span>ETA 15–30 min (traffic dependent)</span><span>Trusted Local Drivers</span></p>'
 
 def form(loc_en="", sel="", tyre=False, options=None):
-    if not C.WHATSAPP_NUM:
-        return '<div class="form-placeholder"><h3>Request a quote</h3><p>WhatsApp: [WhatsApp number]</p></div>'
     pool = SERVICES if (tyre or sel in [x[1] for x in TB]) else MAIN
     opts = "".join("<option%s>%s</option>" % (" selected" if x[1] == sel else "", E(x[1])) for x in pool)
     if options:
@@ -308,10 +260,11 @@ def contact_side(places=True):
 
 def contact(msg, loc_en="", sel="", heading="", tyre=False, note="Phone and WhatsApp, open 24/7", options=None, places=True):
     return ('<section class="contact" id="contact"><div class="w"><div><h2>%s</h2>'
-            '<p>Use the contact details below to request a quote.</p>'
-            '<p>%s</p><p>%s</p><p>%s</p>%s%s</div>%s</div></section>') % (
+            '<p>Call for the fastest response, or send your details by WhatsApp and we reply with a quote.</p>'
+            '<a class="big" href="tel:%s">%s</a><p>%s</p>'
+            '<p><a href="mailto:%s">%s</a></p>%s%s</div>%s</div></section>') % (
         heading or (("Need a tow in %s right now?" % loc_en) if loc_en else "Need a tow right now?"),
-        phone_action("Phone"), note, email_action(), cta(msg), contact_side(places), form(loc_en, sel, tyre, options))
+        C.PHONE_E164, C.PHONE_DISPLAY, note, C.EMAIL, C.EMAIL, cta(msg), contact_side(places), form(loc_en, sel, tyre, options))
 
 def faq_html(items):
     return "".join("<details><summary>%s</summary><p>%s</p></details>" % (q, a) for q, a in items)
@@ -324,8 +277,7 @@ def org_schema(hours=True):
          "areaServed": [{"@type": "AdministrativeArea", "name": n} for n in
                         ["Dubai", "Abu Dhabi", "Sharjah", "Ajman", "Ras Al Khaimah", "Fujairah", "Umm Al Quwain", "Al Ain", "Liwa Oasis"]],
          }
-    if C.EMAIL:
-        d["email"] = C.EMAIL
+    d["email"] = C.EMAIL
     d["knowsAbout"] = ["Car recovery", "Vehicle towing", "Flatbed towing", "Roadside assistance", "Desert and off-road recovery", "Motorcycle recovery", "Accident recovery"]
     d["availableLanguage"] = ["English", "Arabic"]
     d["slogan"] = "24/7 car recovery, towing and roadside assistance across the UAE"
@@ -375,13 +327,13 @@ def home():
         marquee([s[1] for s in HOME_SERVICES], "mq1", 80),
         marquee(["UAE - United Arab Emirates"] + [n for n in ["Dubai", "Sharjah", "Ajman", "Abu Dhabi", "Al Ain"]] +
                 [l["en"] for l in LOCATIONS if l["en"] not in ("Dubai", "Sharjah", "Ajman", "Abu Dhabi", "Al Ain")], "mq2", 60, " rev"))
-    about = ('<section class="soft" id="about"><div class="w about"><div><h2>About %s</h2><p class="qa"><strong>Quick answer:</strong> %s is a car recovery, towing and roadside assistance service for the UAE. Contact us using the details below with your location and destination for a quote.</p>'
+    about = ('<section class="soft" id="about"><div class="w about"><div><h2>About %s</h2><p class="qa"><strong>Quick answer:</strong> %s is a car recovery, towing and roadside assistance service for the UAE. Call or WhatsApp %s with your location and destination for a quote.</p>'
              '<p>%s is a vehicle recovery and roadside assistance service for the United Arab Emirates. When a car breaks down, has an accident or will not start, call or WhatsApp us with your location and destination and we arrange a flatbed.</p>'
              '<p>We work across Dubai, Abu Dhabi, Sharjah, Ajman, Ras Al Khaimah, Fujairah, Umm Al Quwain and Al Ain. Availability is confirmed for your exact location when you contact us.</p>'
              '<p class="arp" lang="ar" dir="rtl">خدمة ريكفري وسحب سيارات في جميع إمارات الدولة على مدار الساعة.</p></div>'
              '<ul class="facts"><li><strong>Across the UAE</strong><span>Seven emirates, Al Ain and Liwa, each with its own page.</span></li>'
              '<li><strong>Open 24 hours, 7 days</strong><span>Day, night, weekends and public holidays.</span></li>'
-             '<li><strong>Call or WhatsApp</strong><span>Share your pin, vehicle and destination for a quote.</span></li></ul></div></section>') % (C.BRAND, C.BRAND, C.BRAND)
+             '<li><strong>Call or WhatsApp</strong><span>Share your pin, vehicle and destination for a quote.</span></li></ul></div></section>') % (C.BRAND, C.BRAND, C.PHONE_DISPLAY, C.BRAND)
     cards = "".join(
         '<article class="sc"><img src="images/%s.webp" alt="%s" title="%s | %s" width="1280" height="720" loading="lazy" decoding="async">'
         '<div><h3>%s %s</h3><p>%s</p><a class="more" href="services/%s/">Learn more &rarr;</a></div></article>' % (s[4], E(s[5]), E(s[1]), C.BRAND, E(s[1]), ar(s[2]), E(s[3]), s[0]) for s in HOME_SERVICES)
@@ -702,10 +654,7 @@ def liwa():
               faq_schema([(plain(q), a) for q, a in faqs])]
     body = head(title, desc, path, depth, "og.jpg", schema) + header(depth, None, True) + '<main id="top">' + hero + services + desert + fest + vehicles + coverage + steps + why + faq + \
         contact(msg, "Liwa", "", "Need car recovery in Liwa?", False, "Phone and WhatsApp", LIWA_SERVICES, False) + "</main>" + footer(depth, True)
-    sbar = ""
-    if C.PHONE_E164 or C.WHATSAPP_NUM:
-        sbar = '<div class="sbar">%s%s</div>' % (
-            phone_action("Call now", "b1"), whatsapp_action("WhatsApp", msg, "b2"))
+    sbar = ('<div class="sbar"><a class="b1" href="tel:%s">%sCall now</a><a class="b2" href="%s" target="_blank" rel="noopener">%sWhatsApp</a></div>') % (C.PHONE_E164, PH, wa_link(msg), WA)
     body = body.replace("<body>", '<body class="has-sbar">', 1).replace("</body></html>", sbar + "</body></html>")
     return "liwa-desert-car-recovery/index.html", body
 
@@ -783,7 +732,6 @@ def main():
     used = {"og.jpg", "logo-small.webp", "logo-car-recovery-247-uae.webp"}
     for rel, html in pages:
         html = city_phone(rel, html)
-        html = disable_empty_contact_links(html)
         html = optimize_html(html)
         used |= {os.path.basename(x) for x in re.findall(r'images/([a-z0-9-]+\.(?:webp|jpg))', html)}
         out = os.path.join(DIST, rel)
@@ -806,10 +754,11 @@ def main():
     open(os.path.join(DIST, "robots.txt"), "w").write("User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n\n" + "".join("User-agent: %s\nAllow: /\n\n" % x for x in bots) + "Sitemap: %s/sitemap.xml\n" % C.SITE_URL)
     U = C.SITE_URL
     llms = ["# %s" % C.BRAND, "",
-            "> %s is a 24/7 car recovery, towing and roadside assistance service covering all seven emirates of the UAE (Dubai, Abu Dhabi, Sharjah, Ajman, Ras Al Khaimah, Fujairah, Umm Al Quwain) plus Al Ain and Liwa. Customers can request a quote with their location pin, car model and destination." % C.BRAND, "",
+            "> %s is a 24/7 car recovery, towing and roadside assistance service covering all seven emirates of the UAE (Dubai, Abu Dhabi, Sharjah, Ajman, Ras Al Khaimah, Fujairah, Umm Al Quwain) plus Al Ain and Liwa. Customers call or WhatsApp %s with their location pin, car model and destination, and get the price before anything is booked." % (C.BRAND, C.PHONE_DISPLAY), "",
             "## Key facts",
-            "- Phone: %s" % C.PHONE_DISPLAY, "- WhatsApp: [WhatsApp number]", "- Email: [Email address]",
-            "- Website: %s/ (English) and %s/ar/ (Arabic)" % (U, U),
+            "- Phone and WhatsApp: %s (24 hours a day, 7 days a week, including public holidays)" % C.PHONE_DISPLAY,
+            "- WhatsApp link: https://wa.me/%s" % C.WHATSAPP_NUM,
+            "- Email: %s" % C.EMAIL, "- Website: %s/ (English) and %s/ar/ (Arabic)" % (U, U),
             "- Main services: breakdown recovery, roadside assistance (jump start, flat tyre help, car lockout), flatbed towing, accident recovery, 4x4 and desert recovery, luxury and sports car transport, motorcycle recovery",
             "- How to request help: send a WhatsApp location pin, the car make and model, what happened, and where the car should go",
             "- Pricing: depends on distance, vehicle type, location and whether winching is needed; the exact price is given before booking. No fixed prices are published.",
@@ -829,7 +778,7 @@ def main():
     open(os.path.join(DIST, "404.html"), "w", encoding="utf-8").write(
         '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">'
         '<title>Page not found | %s</title><link rel="stylesheet" href="/assets/style.css"></head><body><main class="w" style="padding:80px 20px;text-align:center">'
-        '<h1>Page not found</h1><p>The page you are looking for does not exist. Phone: %s or <a href="/">go to the homepage</a>.</p></main></body></html>' % (C.BRAND, E(C.PHONE_DISPLAY)))
+        '<h1>Page not found</h1><p>The page you are looking for does not exist. Call <a href="tel:%s">%s</a> or <a href="/">go to the homepage</a>.</p></main></body></html>' % (C.BRAND, C.PHONE_E164, C.PHONE_DISPLAY))
     if os.path.isdir(DIST_FINAL):
         shutil.rmtree(DIST_FINAL)
     os.rename(DIST, DIST_FINAL)
