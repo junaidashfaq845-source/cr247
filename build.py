@@ -39,6 +39,20 @@ TICK = '<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d=
 def ar(t):  # inline Arabic span (same approach as the reference site)
     return '<span class="ar" lang="ar" dir="rtl">(%s)</span>' % t
 
+SHARJAH_PAGES = ("car-recovery-sharjah/", "breakdown-recovery-sharjah/", "roadside-assistance-sharjah/")
+
+def city_phone(rel, html):
+    """Sharjah pages show and dial the Sharjah number. WhatsApp links and the business schema keep the main number."""
+    sp = getattr(C, "SHARJAH_PHONE_DISPLAY", "")
+    if not sp or not rel.replace("ar/", "", 1).startswith(SHARJAH_PAGES):
+        return html
+    d_main = re.sub(r"\D", "", C.PHONE_DISPLAY); d_new = re.sub(r"\D", "", sp)
+    loc = lambda d: "0%s %s %s" % (d[3:5], d[5:8], d[8:]) if d.startswith("971") and len(d) == 12 else d
+    html = html.replace("tel:+" + d_main, "tel:+" + d_new)
+    html = html.replace(C.PHONE_DISPLAY, sp)
+    html = html.replace(loc(d_main), loc(d_new))
+    return html
+
 def local_phone():
     d = re.sub(r"\D", "", C.PHONE_DISPLAY)
     if d.startswith("971") and len(d) == 12:
@@ -716,6 +730,7 @@ def main():
     urls = []
     used = {"og.jpg", "logo-small.webp", "logo-car-recovery-247-uae.webp"}
     for rel, html in pages:
+        html = city_phone(rel, html)
         html = optimize_html(html)
         used |= {os.path.basename(x) for x in re.findall(r'images/([a-z0-9-]+\.(?:webp|jpg))', html)}
         out = os.path.join(DIST, rel)
