@@ -65,6 +65,10 @@
       var name = g('n'), svc = g('s'), pick = g('p');
       var tyre = !!f.dataset.tyre;
       if (tyre) svc = f.dataset.svc;
+      if (!f.dataset.wa) {
+        err.textContent = 'WhatsApp number placeholder has not been configured.';
+        err.hidden = false; return;
+      }
       if (!name || !svc || !pick) {
         err.textContent = tyre ? 'Please enter your name and your location.' : 'Please enter your name, the service you need and the pick-up location.';
         err.hidden = false; return;

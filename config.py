@@ -5,22 +5,20 @@ SITE_URL   = "https://cr247uae.com"
 BRAND      = "CR247 UAE"
 BRAND_AR   = "سي آر 247 الإمارات"
 
-# --- Contact details (phone/WhatsApp confirmed; email confirmed) ---
-PHONE_E164    = "+971508026029"      # used in tel: links
-PHONE_DISPLAY = "+971 50 802 6029"       # shown on buttons
-WHATSAPP_NUM  = "971508026029"       # digits only, no + sign (wa.me format)
-EMAIL         = "cr247uae@gmail.com"
-# Set to True only after the real phone number is in place. While False,
-# the phone number is left out of the structured data (schema).
-CONTACT_CONFIRMED = True
+# --- Contact details (replace these placeholders when contact details are ready) ---
+PHONE_E164    = ""
+PHONE_DISPLAY = "[Phone number]"
+WHATSAPP_NUM  = ""
+EMAIL         = ""
+CONTACT_CONFIRMED = False
 
 # --- Analytics (leave empty until you have the IDs) ---
 GTM_ID = ""          # e.g. "GTM-XXXXXXX"
 GA4_ID = ""          # e.g. "G-XXXXXXXXXX" (only if you do not use GTM for GA4)
 
 # --- Footer credit: "Designed & developed by ..." ---
-CREDIT_NAME     = "The Marketing Lab"
-CREDIT_URL      = "https://themarketinglabdigital.com"     # the agency website, e.g. "https://example.com" (leave empty for plain text)
+CREDIT_NAME     = "Agency name placeholder"
+CREDIT_URL      = ""
 CREDIT_WHATSAPP = ""     # the agency WhatsApp number, digits only, e.g. "923001234567" (leave empty to hide)
 
 # --- Liwa landing page: festival info (edit after each edition; dates from public announcements, check the official site) ---
