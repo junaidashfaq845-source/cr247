@@ -1,7 +1,7 @@
 # ============================================================
 #  CR247 UAE - EDIT THIS FILE, then run: python3 build.py
 # ============================================================
-SITE_URL   = "https://cr247uae.com"
+SITE_URL   = "https://www.cr247uae.com"   # must match the host Vercel serves (cr247uae.com redirects to www)
 BRAND      = "CR247 UAE"
 BRAND_AR   = "سي آر 247 الإمارات"
 
@@ -67,3 +67,10 @@ if _os.path.exists(_SC):
             globals()[_v] = _c[_k].strip()
     if _url_ok(_c.get("festival_url")):
         LIWA_FESTIVAL_URL = _c["festival_url"]
+
+# IndexNow (Bing, Yandex and others): key file is written to the site root by build.py
+INDEXNOW_KEY = "9d1426c65657498e9648cabf513bebed"
+
+# Sharjah call number: used ONLY on the Sharjah pages (English and Arabic city, breakdown and roadside pages).
+# Calls and WhatsApp on those pages use it. Every other page keeps the main number.
+SHARJAH_PHONE_DISPLAY = ""

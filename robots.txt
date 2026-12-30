@@ -33,4 +33,4 @@ Allow: /
 User-agent: CCBot
 Allow: /
 
-Sitemap: https://cr247uae.com/sitemap.xml
+Sitemap: https://www.cr247uae.com/sitemap.xml
