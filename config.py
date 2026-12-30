@@ -74,5 +74,5 @@ if _os.path.exists(_SC):
 INDEXNOW_KEY = "9d1426c65657498e9648cabf513bebed"
 
 # Sharjah call number: used ONLY on the Sharjah pages (English and Arabic city, breakdown and roadside pages).
-# WhatsApp stays on the main number. Every other page keeps the main number.
+# Calls and WhatsApp on those pages use it. Every other page keeps the main number.
 SHARJAH_PHONE_DISPLAY = "+971 54 389 7884"

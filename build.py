@@ -42,7 +42,7 @@ def ar(t):  # inline Arabic span (same approach as the reference site)
 SHARJAH_PAGES = ("car-recovery-sharjah/", "breakdown-recovery-sharjah/", "roadside-assistance-sharjah/")
 
 def city_phone(rel, html):
-    """Sharjah pages show and dial the Sharjah number. WhatsApp links and the business schema keep the main number."""
+    """Sharjah pages use the Sharjah number for calls and WhatsApp. The business schema keeps the main number."""
     sp = getattr(C, "SHARJAH_PHONE_DISPLAY", "")
     if not sp or not rel.replace("ar/", "", 1).startswith(SHARJAH_PAGES):
         return html
@@ -51,6 +51,7 @@ def city_phone(rel, html):
     html = html.replace("tel:+" + d_main, "tel:+" + d_new)
     html = html.replace(C.PHONE_DISPLAY, sp)
     html = html.replace(loc(d_main), loc(d_new))
+    html = html.replace("wa.me/" + d_main, "wa.me/" + d_new).replace('data-wa="%s"' % d_main, 'data-wa="%s"' % d_new)
     return html
 
 def local_phone():
